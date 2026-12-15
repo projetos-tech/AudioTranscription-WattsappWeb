@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>VoiceNote</title>
+<style>
+body{background:#e8f2ef;color:#143a34;font:16px/1.6 system-ui;margin:8vh auto;padding:16px;max-width:560px}
+main{background:white;border-radius:24px;padding:36px;box-shadow:0 12px 42px #174b4010}
+small{color:#08705d;font-weight:bold}h1{letter-spacing:-1px;margin:14px 0 0}
+input{display:block;margin:20px 0;padding:20px;width:100%;box-sizing:border-box;border:1px dashed #579687;border-radius:12px}
+</style>
+<style>button{background:#086452;border:none;border-radius:20px;color:white;font:bold 15px system-ui;padding:12px 20px;cursor:pointer}button:disabled{opacity:.5;cursor:default}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0}</style>
+<main><small>Português do Brasil · 0.2.0</small><h1>VoiceNote</h1>
+<p id="status" role="status">Inicie Start.cmd e abra http://127.0.0.1:48372/</p>
+<label>Gravação de até 24 MB<input type="file" accept="audio/*,.ogg,.opus,.webm,.m4a,.mp4"></label>
+<p>Ao transcrever, você envia este áudio à Groq.</p>
+<button id="go" disabled>Transcrever</button> <button id="retry">Verificar conexão</button>
+<output aria-live="polite"></output><button id="copy" hidden>Copiar texto</button></main>
+<script src="manual.js"></script></html>
