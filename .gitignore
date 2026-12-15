@@ -1,0 +1,11 @@
+.env
+.env.*
+*.ogg
+*.opus
+*.mp3
+*.wav
+*.m4a
+*.webm
+*.mp4
+*.flac
+node_modules/
