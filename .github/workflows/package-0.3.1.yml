@@ -1,0 +1,33 @@
+name: Pacote 0.3.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/package-0.3.1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'projetos-tech/AudioTranscription-WattsappWeb' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          test "$(node -p "require('./extension/manifest.json').version")" = 0.3.1
+          node build.mjs
+          node test.cjs
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install firefox
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v pt-br -s 135 -w sample.wav "Bom dia, mundo. Hoje vamos fazer um teste em português do Brasil."
+          ffmpeg -loglevel error -i sample.wav -c:a libopus sample.ogg
+          node test-firefox.mjs
+          zip -qr VoiceNote-0.3.1.zip extension README.md LICENSE THIRD_PARTY.md Start.cmd server.cjs
+          unzip -tq VoiceNote-0.3.1.zip
+      - name: Publicar pré-alfa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.3.1 VoiceNote-0.3.1.zip --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.3.1' --notes 'Extraia o ZIP e abra extension/file.html no Firefox para transcrever arquivos. Para o WhatsApp, carregue extension/manifest.json. O modo local funciona offline, sem chave.'

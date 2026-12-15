@@ -4,10 +4,10 @@ const host = '127.0.0.1:48372'
 const server = http.createServer(async (req,res)=>{
   const send = (status,data)=>res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(data))
   if(req.headers.host!==host) return send(403,{error:'Host inválido'})
-  if(req.method==='GET' && ['/','/manual.js'].includes(req.url)){
+  if(req.method==='GET' && ['/','/manual.js','/engine.js','/vendor/portable.js'].includes(req.url)){
     const html=req.url==='/'
-    res.writeHead(200,{'Content-Type':(html?'text/html':'application/javascript')+'; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'"})
-    return res.end(require('node:fs').readFileSync(__dirname+'/extension/'+(html?'file.html':'manual.js')))
+    res.writeHead(200,{'Content-Type':(html?'text/html':'application/javascript')+'; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'unsafe-inline'; frame-ancestors 'none'"})
+    return res.end(require('node:fs').readFileSync(__dirname+'/extension/'+(html?'file.html':req.url.slice(1))))
   }
   if( req.headers['x-voicenote']!=='1' ||
     (req.headers.origin && req.headers.origin!==`http://${host}` && !req.headers.origin.startsWith('moz-extension://'))) return send(403,{error:'Forbidden'})

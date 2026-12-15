@@ -10,13 +10,13 @@ input{display:block;margin:20px 0;padding:20px;width:100%;box-sizing:border-box;
 select{padding:10px;border-radius:8px;background:white;color:#174b40;font:inherit;width:100%}
 #status{min-height:3em}footer{margin-top:24px;font-size:14px;color:#506965}
 </style>
-<main><small>PORTUGUÊS DO BRASIL · 0.3.0</small><h1>VoiceNote</h1>
+<main><small>PORTUGUÊS DO BRASIL · 0.3.1</small><h1>VoiceNote</h1>
 <label>Onde transcrever
 <select id="mode"><option value="local" selected>Neste computador · Whisper Tiny</option>
 <option value="cloud">Na nuvem · Groq</option></select></label>
-<p id="status" role="status">Abra pelo menu de extensões do Firefox.</p>
+<p id="status" role="status">Preparando a transcrição local…</p>
 <label>Gravação de até 24 MB<input type="file" accept="audio/*,.ogg,.opus,.webm,.m4a,.mp4"></label>
 <button id="go" disabled>Transcrever</button> <button id="retry" hidden>Verificar conexão</button>
 <output aria-live="polite"></output><button id="copy" hidden>Copiar texto</button>
 <footer>Revise o texto antes de usar. O reconhecimento pode errar nomes, números e trechos com ruído.</footer></main>
-<script src="manual.js"></script></html>
+<script src="engine.js"></script><script src="manual.js"></script></html>

@@ -1,9 +1,9 @@
 const $=s=>document.querySelector(s)
 const input=$('input'), out=$('output'), go=$('#go'), retry=$('#retry'), copy=$('#copy')
 const mode=$('#mode')
-const extension=location.protocol==='moz-extension:'
-if(!extension){mode.value='cloud';mode.disabled=true}
-else mode.value='local'
+const disk=location.protocol==='file:'
+mode.value='local'
+if(disk) mode.closest('label').hidden=true
 let ready=false
 const local='http://127.0.0.1:48372'
 async function api(path,body){
@@ -34,7 +34,7 @@ async function check(){
     ready=data.demo===false && data.language==='pt-BR'
     label.textContent=ready?'Serviço conectado · chave configurada':data.language!=='pt-BR'?'Feche a versão anterior e execute o novo Start.cmd.':'Modo demonstração. Feche o serviço e reinicie Start.cmd com sua chave da Groq para transcrever.'
   }catch{label.textContent='Serviço indisponível. Execute Start.cmd e abra '+local+' pelo navegador.'}
-  mode.disabled=!extension
+  mode.disabled=disk
   retry.disabled=false
   update()
 }
@@ -50,7 +50,7 @@ go.onclick=async()=>{
     if(!file.size||file.size>24000000)throw Error('Selecione um áudio de até 24 MB.')
     if(mode.value==='local'){
       out.textContent='Carregando o Whisper e transcrevendo neste computador…'
-      const result=await browser.runtime.sendMessage({kind:'local',data:await file.arrayBuffer()})
+      const result=await localAudio(await file.arrayBuffer())
       if(result.error)throw Error(result.error)
       out.textContent=result.text
       copy.hidden=false
@@ -63,8 +63,8 @@ go.onclick=async()=>{
     out.textContent=result.text
     copy.hidden=false
     copy.textContent='Copiar texto'
-  }catch(e){out.textContent=e instanceof TypeError?'Conexão interrompida. Confira o Start.cmd.':e.message}
-  finally{mode.disabled=!extension;input.disabled=retry.disabled=false;update()}
+  }catch(e){out.textContent=mode.value==='cloud' && e instanceof TypeError?'Conexão interrompida. Confira o Start.cmd.':e.message}
+  finally{mode.disabled=disk;input.disabled=retry.disabled=false;update()}
 }
 copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Copiado'}catch{copy.textContent='Selecione o texto para copiar'}}
 check()

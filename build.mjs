@@ -1,4 +1,4 @@
-import {mkdirSync,copyFileSync,readFileSync,existsSync} from 'node:fs'
+import {writeFileSync,mkdirSync,copyFileSync,readFileSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {dirname,resolve} from 'node:path'
@@ -30,3 +30,28 @@ for(const file of files)copyFileSync(cache+'/package/dist/'+file,vendor+'/'+file
 copyFileSync(cache+'/package/LICENSE',vendor+'/Apache-2.0.txt')
 for(const file of ['LICENSE','THIRD_PARTY.md'])copyFileSync(file,vendor+'/'+file)
 console.log('VoiceNote pronto em extension/manifest.json')
+
+// file:// cannot fetch neighboring ONNX or WASM files. A classic script
+// packs the same verified bytes for a self-contained module worker.
+const assets={}
+for(const path of [...Object.keys(hashes).filter(x=>x.startsWith('model/')),...files.filter(x=>x.endsWith('.wasm'))]){
+  assets[path]=readFileSync(vendor+'/'+path,'base64')
+}
+const lib=readFileSync(vendor+'/transformers.min.js','base64')
+const worker=readFileSync('extension/worker.js','utf8')
+  .replace("new URL('./vendor/',self.location.href).href","'https://offline.invalid/'")
+  .replace('let model',`
+let dataFiles
+self.fetch=async input=>{
+  const url=new URL(input.url||input)
+  const path=url.pathname.slice(1)
+  if(url.origin!=='https://offline.invalid'||!Object.hasOwn(dataFiles,path))
+    return new Response(null,{status:404})
+  const raw=atob(dataFiles[path])
+  const bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  return new Response(bytes,{headers:{'Content-Type':path.endsWith('.wasm')?'application/wasm':'application/octet-stream'}})
+}
+let model`)
+  .replace('  try{','  if(data.assets){dataFiles=data.assets;return}\n  try{')
+writeFileSync(vendor+'/portable.js','globalThis.voiceAssets='+JSON.stringify({assets,lib,worker}))

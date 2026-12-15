@@ -1,8 +1,13 @@
-# VoiceNote 0.3.0 · Firefox
+# VoiceNote 0.3.1 · Firefox
 
 Transcrição gratuita de mensagens de voz em português no próprio computador. O Whisper Tiny multilíngue roda em WebAssembly. O idioma é português, sem garantia de ortografia específica do Brasil. Revise o resultado, principalmente com ruído, nomes e números.
 
-## Instalar o pacote completo
+## Transcrever um arquivo em dois passos
+
+1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.3.1/VoiceNote-0.3.1.zip) e extraia tudo.
+2. Abra **extension/file.html** no Firefox, escolha o áudio e clique em **Transcrever localmente**. Dispensa instalação, conta, Start.cmd e internet. Mantenha a pasta vendor no lugar.
+
+## Instalar a extensão para o WhatsApp Web
 
 1. Extraia o ZIP completo com a pasta vendor. O botão Code → Download ZIP do GitHub entrega só os fontes. Para esses arquivos, siga a seção de compilação.
 2. No Firefox 128 ou posterior abra `about:debugging#/runtime/this-firefox`. Remova a versão temporária anterior e use **Carregar extensão temporária** com o manifest.json da nova versão.
@@ -17,7 +22,7 @@ O modo local dispensa Node.js, servidor, conta e chave. Não baixa modelos, não
 
 ## Groq opcional
 
-Só na aba de arquivos, selecione **Na nuvem · Groq**. No Windows com Node.js 22+, execute Start.cmd e informe sua chave da Groq no terminal. Em outros sistemas configure GROQ_API_KEY no ambiente e execute `node server.cjs`. Clique em **Verificar conexão**. O botão de envio transfere o áudio escolhido à Groq, sujeito às condições e limites da conta. A página http://127.0.0.1:48372/ oferece apenas a opção de nuvem. O servidor confia nos processos locais. Encerre com Ctrl+C. Não publique a chave.
+Só na aba de arquivos, selecione **Na nuvem · Groq**. No Windows com Node.js 22+, execute Start.cmd e informe sua chave da Groq no terminal. Em outros sistemas configure GROQ_API_KEY no ambiente e execute `node server.cjs`. Clique em **Verificar conexão**. O botão de envio transfere o áudio escolhido à Groq, sujeito às condições e limites da conta. A página http://127.0.0.1:48372/ também inicia no modo local ao usar o pacote completo. O servidor confia nos processos locais. Encerre com Ctrl+C. Não publique a chave.
 
 ## Compilar a partir dos fontes
 
