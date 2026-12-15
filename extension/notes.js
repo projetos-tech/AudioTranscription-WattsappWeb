@@ -2,10 +2,7 @@ const widgets=new WeakMap()
 const fallback='Baixe o áudio e abra o VoiceNote no menu de extensões.'
 async function transcribe(blob){
   if(!blob.size || blob.size>24000000) throw Error('Selecione um áudio de até 24 MB.')
-  const type=blob.type.split(';')[0].split('/')[1]
-  const ext=({mpeg:'mp3','x-wav':'wav','x-m4a':'m4a',opus:'ogg'})[type] ||
-    (['ogg','wav','webm','mp4','flac','mp3'].includes(type)?type:blob.name?.split('.').pop().toLowerCase())
-  const result=await browser.runtime.sendMessage({data:await blob.arrayBuffer(),ext:ext==='opus'?'ogg':ext})
+  const result=await browser.runtime.sendMessage({kind:'local',data:await blob.arrayBuffer()})
   if(result.error) throw Error(result.error)
   return result.text
 }
@@ -15,7 +12,7 @@ function mount(row,audio){
   root.innerHTML=`<style>
   :host{display:block;clear:both}button{font:600 13px system-ui;background:#08705d;color:white;border:0;border-radius:18px;padding:8px 14px;margin:5px 6px 5px 0;cursor:pointer}
   button:disabled{opacity:.65}p{font:15px/1.55 system-ui;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere;max-width:56ch;margin:6px 0}p:empty{display:none}
-  </style><button>Transcrever · Groq</button><button hidden>Copiar</button><p dir="auto" aria-live="polite"></p>`
+  </style><button>Transcrever · Local</button><button hidden>Copiar</button><p dir="auto" aria-live="polite"></p>`
   const [go,copy]=root.querySelectorAll('button'),out=root.querySelector('p')
   copy.onclick=async e=>{
     e.stopPropagation()
@@ -37,7 +34,7 @@ function mount(row,audio){
         blob=await fetch(src).then(r=>{if(!r.ok)throw Error(fallback);return r.blob()}).catch(()=>{throw Error(fallback)})
         if(!blob.type.startsWith('audio/') || src!==(audio.currentSrc||audio.src))throw Error(fallback)
       }
-      out.textContent='Transcrevendo…'
+      out.textContent='Transcrevendo neste computador…'
       out.textContent=await transcribe(blob)
       copy.hidden=false
     }catch(err){out.textContent=err.message}

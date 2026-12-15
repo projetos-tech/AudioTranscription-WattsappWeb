@@ -1,14 +1,26 @@
-# VoiceNote 0.2.0
+# VoiceNote 0.3.0 · Firefox
 
-Extensão experimental para Firefox e página local de transcrição em português do Brasil. Requer Node.js 22 ou mais recente e uma [chave da Groq](https://console.groq.com/keys).
+Transcrição gratuita de mensagens de voz em português no próprio computador. O Whisper Tiny multilíngue roda em WebAssembly. O idioma é português, sem garantia de ortografia específica do Brasil. Revise o resultado, principalmente com ruído, nomes e números.
 
-1. Feche o servidor antigo com Ctrl+C. Extraia o ZIP e abra Start.cmd. Cole a chave no terminal. Enter sem chave ativa a demonstração sem transcrição. A variável GROQ_API_KEY tem prioridade.
-2. Abra http://127.0.0.1:48372/ e escolha o arquivo OGG. Clique em Transcrever. O serviço precisa ficar aberto. Não abra file.html diretamente.
-3. Para usar no Firefox, abra about:debugging#/runtime/this-firefox e carregue extension/manifest.json como extensão temporária. Recarregue o WhatsApp Web. Repita a instalação após reiniciar o Firefox.
-4. Se a mensagem expuser um único elemento audio com URL blob acessível, use Transcrever na conversa. Caso contrário, baixe o áudio e use a página local.
+## Instalar o pacote completo
 
-Aceita OGG, Opus, WebM, MP3, MP4, M4A, WAV e FLAC até 24 MB. A Groq recebe o áudio selecionado e pode cobrar pelo uso. O modelo whisper-large-v3-turbo recebe o idioma pt e uma orientação para escrita brasileira. O resultado pode variar.
+1. Extraia o ZIP completo com a pasta vendor. O botão Code → Download ZIP do GitHub entrega só os fontes. Para esses arquivos, siga a seção de compilação.
+2. No Firefox 128 ou posterior abra `about:debugging#/runtime/this-firefox`. Remova a versão temporária anterior e use **Carregar extensão temporária** com o manifest.json da nova versão.
+3. Recarregue o WhatsApp Web. Clique em **Transcrever · Local** na mensagem. Se necessário, reproduza a nota por um instante. A integração experimental depende de um elemento de áudio com URL blob acessível.
+4. Se o botão faltar, baixe a mensagem, abra o VoiceNote no menu de extensões, selecione o arquivo e clique em **Transcrever localmente**.
 
-O serviço escuta apenas na interface local e confia nos processos do computador. Não exponha a porta à internet. Nenhum histórico é gravado pelo servidor. Encerre com Ctrl+C. Nunca versione chaves.
+A extensão temporária precisa ser carregada novamente ao reiniciar o Firefox. Não há assinatura da Mozilla nesta pré-alfa.
 
-Teste com node test.cjs com o servidor parado. Usa dados sintéticos e simula a resposta da Groq.
+## Privacidade e limites
+
+O modo local dispensa Node.js, servidor, conta e chave. Não baixa modelos, não usa telemetria, não guarda histórico e nunca alterna automaticamente para a nuvem. O texto exibido na conversa fica na página do WhatsApp. Para maior privacidade use a aba de arquivos. Limites locais de 24 MB e 10 minutos. Use formatos decodificados pelo Firefox, como OGG/Opus e WAV. A velocidade depende da CPU.
+
+## Groq opcional
+
+Só na aba de arquivos, selecione **Na nuvem · Groq**. No Windows com Node.js 22+, execute Start.cmd e informe sua chave da Groq no terminal. Em outros sistemas configure GROQ_API_KEY no ambiente e execute `node server.cjs`. Clique em **Verificar conexão**. O botão de envio transfere o áudio escolhido à Groq, sujeito às condições e limites da conta. A página http://127.0.0.1:48372/ oferece apenas a opção de nuvem. O servidor confia nos processos locais. Encerre com Ctrl+C. Não publique a chave.
+
+## Compilar a partir dos fontes
+
+Com Node.js 22+, curl e tar, execute `node build.mjs` na raiz. O script baixa dependências públicas, verifica SHA-256 e monta extension/vendor. Carregue extension/manifest.json. Para distribuir, compacte a pasta extension com vendor. Para testar a ponte da Groq com uma resposta simulada, pare o servidor e execute `node test.cjs`.
+
+[Licença MIT](LICENSE) para o código original. Veja [componentes de terceiros](THIRD_PARTY.md). Projeto independente, sem vínculo com o WhatsApp.

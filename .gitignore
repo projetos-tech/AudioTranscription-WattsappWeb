@@ -9,3 +9,7 @@
 *.mp4
 *.flac
 node_modules/
+
+.cache/
+extension/vendor/
+*.zip

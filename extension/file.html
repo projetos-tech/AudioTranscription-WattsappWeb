@@ -6,10 +6,17 @@ small{color:#08705d;font-weight:bold}h1{letter-spacing:-1px;margin:14px 0 0}
 input{display:block;margin:20px 0;padding:20px;width:100%;box-sizing:border-box;border:1px dashed #579687;border-radius:12px}
 </style>
 <style>button{background:#086452;border:none;border-radius:20px;color:white;font:bold 15px system-ui;padding:12px 20px;cursor:pointer}button:disabled{opacity:.5;cursor:default}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0}</style>
-<main><small>Português do Brasil · 0.2.0</small><h1>VoiceNote</h1>
-<p id="status" role="status">Inicie Start.cmd e abra http://127.0.0.1:48372/</p>
+<style>
+select{padding:10px;border-radius:8px;background:white;color:#174b40;font:inherit;width:100%}
+#status{min-height:3em}footer{margin-top:24px;font-size:14px;color:#506965}
+</style>
+<main><small>PORTUGUÊS DO BRASIL · 0.3.0</small><h1>VoiceNote</h1>
+<label>Onde transcrever
+<select id="mode"><option value="local" selected>Neste computador · Whisper Tiny</option>
+<option value="cloud">Na nuvem · Groq</option></select></label>
+<p id="status" role="status">Abra pelo menu de extensões do Firefox.</p>
 <label>Gravação de até 24 MB<input type="file" accept="audio/*,.ogg,.opus,.webm,.m4a,.mp4"></label>
-<p>Ao transcrever, você envia este áudio à Groq.</p>
-<button id="go" disabled>Transcrever</button> <button id="retry">Verificar conexão</button>
-<output aria-live="polite"></output><button id="copy" hidden>Copiar texto</button></main>
+<button id="go" disabled>Transcrever</button> <button id="retry" hidden>Verificar conexão</button>
+<output aria-live="polite"></output><button id="copy" hidden>Copiar texto</button>
+<footer>Revise o texto antes de usar. O reconhecimento pode errar nomes, números e trechos com ruído.</footer></main>
 <script src="manual.js"></script></html>
