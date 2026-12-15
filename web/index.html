@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>VoiceNote · Transcrição em português</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:680px;background:#f2f6f4;color:#103d36;font:16px/1.55 system-ui;padding:6vh 20px}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{font-size:20px;font-weight:750}svg{vertical-align:middle;margin-right:8px}
+a{color:#126553;font-size:14px}main{margin:32px 0 20px;background:white;border:1px solid #dae7e1;box-shadow:0 8px 30px #134b3910;padding:clamp(20px,5vw,42px);border-radius:24px}
+small{font-weight:700;color:#116d5d;letter-spacing:.09em}h1{font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.04em;margin:14px 0}
+p,footer{color:#48645e}label{display:block;border:1px dashed #83a99f;padding:20px;border-radius:14px;background:#f6fbf9;margin:26px 0 18px;font-size:14px}
+input{display:block;width:100%;margin-top:12px}button,input::file-selector-button{border:0;border-radius:12px;font:600 15px system-ui;padding:13px 18px;cursor:pointer}
+input::file-selector-button,#copy{background:#d9eee7;color:#125647;margin-right:10px}
+#go{background:#076955;color:white;width:100%}button:disabled{opacity:.55;cursor:default}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}output:not(:empty){padding:20px 0;border-top:1px solid #e0ebe6;margin-top:20px}
+footer,#note{font-size:14px}#note{margin-bottom:0}
+</style>
+<nav><span><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#076955"/><path d="M8 16v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="white" stroke-linecap="round" stroke-width="2.5"/></svg>VoiceNote</span><a href="https://github.com/projetos-tech/AudioTranscription-WattsappWeb">Código no GitHub</a></nav>
+<main>
+<small>PORTUGUÊS DO BRASIL</small>
+<h1>Transcreva seu áudio</h1>
+<p>Escolha uma gravação do WhatsApp ou outro arquivo de áudio. A transcrição acontece no navegador e o áudio fica no seu dispositivo.</p>
+<label>Até 10 minutos e 24 MB · OGG, Opus, WAV ou MP3
+<input type="file" accept="audio/*,.ogg,.opus,.webm,.m4a,.mp4"></label>
+<button id="go" disabled>Transcrever áudio</button>
+<output aria-live="polite"></output><button id="copy" hidden>Copiar texto</button>
+<p id="note">Na primeira transcrição, o navegador baixa cerca de 55 MB para executar o Whisper Tiny. Revise o resultado antes de usá-lo.</p>
+</main>
+<footer><span>Gratuito · Sem cadastro</span><a href="https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.3.1">Baixar versão offline</a></footer>
+<script src="engine.js"></script><script src="app.js"></script></html>

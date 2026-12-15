@@ -1,0 +1,11 @@
+import {cpSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+mkdirSync('site',{recursive:true})
+for(const file of ['index.html','app.js'])cpSync('web/'+file,'site/'+file)
+cpSync('extension/worker.js','site/worker.js')
+cpSync('extension/vendor','site/vendor',{recursive:true,filter:path=>!path.endsWith('portable.js')})
+const engine=readFileSync('extension/engine.js','utf8')
+  .replace(/^[\s\S]*?let worker, idle/,'let worker, idle')
+  .replace(/  if\(!worker .*portableWorker\(\)/,'')
+  .replace("browser.runtime.getURL('worker.js')","'./worker.js'")
+  .replace('Confira se o pacote contém a pasta vendor.','Falha ao carregar o modelo. Verifique sua conexão e recarregue a página.')
+writeFileSync('site/engine.js',engine)
