@@ -1,3 +1,5 @@
+const model=document.querySelector('#model')
+model.value='medium'
 const input=document.querySelector('input')
 const go=document.querySelector('#go')
 const copy=document.querySelector('#copy')
@@ -10,18 +12,18 @@ input.onchange=()=>{
 go.onclick=async()=>{
   const file=input.files[0]
   if(!file)return
-  input.disabled=go.disabled=copy.hidden=true
+  model.disabled=input.disabled=go.disabled=copy.hidden=true
   go.textContent='Transcrevendo…'
   out.textContent='Preparando o modelo e lendo o áudio. Mantenha esta aba aberta.'
   try{
     if(!file.size||file.size>24000000)throw Error('Escolha um arquivo de áudio de até 24 MB.')
-    const result=await localAudio(await file.arrayBuffer())
+    const result=await localAudio(await file.arrayBuffer(),model.value,message=>out.textContent=message)
     if(result.error)throw Error(result.error)
     out.textContent=result.text
     copy.hidden=false
     copy.textContent='Copiar texto'
-  }catch(e){out.textContent=e.message}
-  finally{input.disabled=go.disabled=false;go.textContent='Transcrever áudio'}
+  }catch(e){out.textContent=e.message+" Se necessário, escolha o Base e selecione o arquivo novamente."}
+  finally{input.value="";model.disabled=input.disabled=false;go.disabled=true;go.textContent='Transcrever áudio'}
 }
 copy.onclick=async()=>{
   try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Copiado'}

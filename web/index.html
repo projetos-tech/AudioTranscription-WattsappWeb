@@ -22,11 +22,15 @@ footer,#note{font-size:14px}#note{margin-bottom:0}
 <small>PORTUGUÊS DO BRASIL</small>
 <h1>Transcreva seu áudio</h1>
 <p>Escolha uma gravação do WhatsApp ou outro arquivo de áudio. A transcrição acontece no navegador e o áudio fica no seu dispositivo.</p>
+<label>Modelo de transcrição
+<select id="model" style="display:block;margin-top:8px;padding:12px;width:100%;border:1px solid #83a99f;border-radius:10px;background:white;color:#103d36;font:inherit">
+<option value="medium" selected>Whisper Medium · 790 MB</option>
+<option value="base">Whisper Base · 90 MB</option></select></label>
 <label>Até 10 minutos e 24 MB · OGG, Opus, WAV ou MP3
 <input type="file" accept="audio/*,.ogg,.opus,.webm,.m4a,.mp4"></label>
 <button id="go" disabled>Transcrever áudio</button>
 <output aria-live="polite"></output><button id="copy" hidden>Copiar texto</button>
-<p id="note">Na primeira transcrição, o navegador baixa cerca de 90 MB para executar o Whisper Base. Revise o resultado antes de usá-lo.</p>
+<p id="note">O Medium requer mais memória. Na primeira vez, use Wi-Fi. O navegador pode guardar o modelo em cache. O áudio fica na memória da aba durante a transcrição. Revise o texto.</p>
 </main>
-<footer><span>Gratuito · Sem cadastro</span><a href="https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.3.2">Baixar versão offline</a></footer>
-<script src="engine.js?v=032"></script><script src="app.js"></script></html>
+<footer><span>Gratuito · Sem cadastro</span><a href="https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.3.2">Baixar versão offline (Base)</a></footer>
+<script src="engine.js?v=medium1"></script><script src="app.js?v=medium1"></script></html>

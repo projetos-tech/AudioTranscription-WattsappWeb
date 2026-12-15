@@ -21,6 +21,17 @@ jobs:
           node web/build.mjs
           node --check site/engine.js
           node --check site/app.js
+          node --check site/worker.js
+      - name: Testar transcrição local em português no Firefox
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          npx playwright install firefox
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v pt-br -s 135 -w sample.wav "Bom dia, mundo. Hoje vamos fazer um teste em português do Brasil."
+          ffmpeg -loglevel error -i sample.wav -c:a libopus sample.ogg
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site &
+          node web/test.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
