@@ -12,7 +12,7 @@ async function localAudio(data,model,progress){
     for(let i=0;i<samples.length;i++)samples[i]+=channel[i]/audio.numberOfChannels
   }
   return new Promise((resolve,reject)=>{
-    worker=new Worker('./worker.js?v=medium1',{type:'module'})
+    worker=new Worker('./worker.js?v=small1',{type:'module'})
     const timer=setTimeout(()=>finish({error:'Tempo esgotado. Tente um trecho menor ou o Base.'}),900000)
     function finish(result){
       clearTimeout(timer)

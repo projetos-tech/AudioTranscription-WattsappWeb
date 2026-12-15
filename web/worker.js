@@ -7,7 +7,7 @@ env.backends.onnx.wasm.numThreads=1
 
 const request=self.fetch.bind(self)
 const step=32*1024*1024
-const sizes={'encoder_model_quantized.onnx':313468028,'decoder_model_merged_quantized.onnx':462661606}
+const sizes={'encoder_model_quantized.onnx':92324809,'decoder_model_merged_quantized.onnx':156780950}
 const total=Object.values(sizes).reduce((a,b)=>a+b)
 let loaded=0
 const status=message=>self.postMessage({message})
@@ -15,7 +15,7 @@ const status=message=>self.postMessage({message})
 async function fragment(url,expected){
   let cache
   try{
-    cache=await caches.open('voicenote-medium-8c5b9088')
+    cache=await caches.open('voicenote-small-2d67713f')
     const hit=await cache.match(url)
     if(hit){
       const bytes=await hit.arrayBuffer()
@@ -32,14 +32,14 @@ async function fragment(url,expected){
 self.fetch=async (resource,opts)=>{
   const url=new URL(resource.url||resource,self.location.href)
   const size=sizes[url.pathname.split('/').pop()]
-  if(!url.href.startsWith(env.localModelPath+'medium/onnx/')||!size)return request(resource,opts)
+  if(!url.href.startsWith(env.localModelPath+'small/onnx/')||!size)return request(resource,opts)
   let offset=0
   return new Response(new ReadableStream({
     async pull(controller){
       const bytes=await fragment(url.href+'.'+offset/step,Math.min(step,size-offset))
       offset+=bytes.byteLength
       loaded+=bytes.byteLength
-      status('Carregando Whisper Medium · '+Math.floor(100*loaded/total)+'%')
+      status('Carregando Whisper Small · '+Math.floor(100*loaded/total)+'%')
       controller.enqueue(new Uint8Array(bytes))
       if(offset===size)controller.close()
     }

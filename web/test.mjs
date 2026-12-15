@@ -7,8 +7,8 @@ try{
   const writes=[]
   page.on('request',r=>{if(r.method()!=='GET')writes.push(r.method())})
   await page.goto('http://127.0.0.1:8765/')
-  assert.equal(await page.locator('#model').inputValue(),'medium')
-  for(const model of ['medium','base']){
+  assert.equal(await page.locator('#model').inputValue(),'small')
+  for(const model of ['small','base']){
     await page.selectOption('#model',model)
     await page.locator('input').setInputFiles('sample.ogg')
     await page.locator('#go').click()

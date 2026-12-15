@@ -2,7 +2,7 @@
 
 [Abrir VoiceNote no navegador](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/)
 
-No site, Whisper Medium é o padrão (cerca de 790 MB na primeira transcrição). O navegador pode armazenar os fragmentos do modelo em cache. O áudio é processado na memória da aba e não é enviado ao GitHub. Para dispositivos com pouca memória, selecione Base. A extensão e o pacote offline continuam usando Base.
+No site, Whisper Small é o padrão (cerca de 265 MB na primeira transcrição). O navegador pode armazenar os fragmentos do modelo em cache. O áudio é processado na memória da aba e não é enviado ao GitHub. Para dispositivos com pouca memória, selecione Base. A extensão e o pacote offline continuam usando Base.
 
 Transcrição gratuita de mensagens de voz em português no próprio computador. O Whisper Base multilíngue roda em WebAssembly. O idioma é português, sem garantia de ortografia específica do Brasil. Revise o resultado, principalmente com ruído, nomes e números.
 

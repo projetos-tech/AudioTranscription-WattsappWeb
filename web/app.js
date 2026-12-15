@@ -1,5 +1,5 @@
 const model=document.querySelector('#model')
-model.value='medium'
+model.value='small'
 const input=document.querySelector('input')
 const go=document.querySelector('#go')
 const copy=document.querySelector('#copy')
