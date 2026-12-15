@@ -4,7 +4,7 @@ async function portableWorker(){
       const script=document.createElement('script')
       script.src='vendor/portable.js'
       script.onload=resolve
-      script.onerror=()=>reject(Error('Extraia o ZIP completo da versão 0.3.1 e abra extension/file.html. A pasta vendor precisa estar ao lado dele.'))
+      script.onerror=()=>reject(Error('Extraia o ZIP completo da versão 0.3.2 e abra extension/file.html. A pasta vendor precisa estar ao lado dele.'))
       document.head.append(script)
     })
   }

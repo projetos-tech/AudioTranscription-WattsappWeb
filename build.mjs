@@ -5,7 +5,7 @@ import {dirname,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 process.chdir(dirname(fileURLToPath(import.meta.url)))
-const cache=resolve(process.argv[2] || '.cache')
+const cache=resolve(process.argv[2] || '.cache' + '/whisper-base')
 const vendor='extension/vendor'
 const hashes=JSON.parse(readFileSync('checksums.json'))
 const urls={
@@ -14,12 +14,12 @@ const urls={
   'notices.txt':'https://raw.githubusercontent.com/microsoft/onnxruntime/v1.14.0/ThirdPartyNotices.txt',
   'whisper.txt':'https://raw.githubusercontent.com/openai/whisper/main/LICENSE'
 }
-const model='https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/'
-mkdirSync(vendor+'/model/onnx',{recursive:true})
-mkdirSync(cache+'/model/onnx',{recursive:true})
+const model='https://huggingface.co/Xenova/whisper-base/resolve/64da57285918e20ea79ea5c88eed7197933abaa8/'
+mkdirSync(vendor+'/base/onnx',{recursive:true})
+mkdirSync(cache+'/base/onnx',{recursive:true})
 for(const [name,hash] of Object.entries(hashes)){
   const path=resolve(cache,name)
-  if(!existsSync(path))execFileSync('curl',['--fail','--location','--retry','2','--output',path,urls[name] || model+name.slice(6)],{stdio:'inherit'})
+  if(!existsSync(path))execFileSync('curl',['--fail','--location','--retry','2','--output',path,urls[name] || model+name.slice(5)],{stdio:'inherit'})
   if(createHash('sha256').update(readFileSync(path)).digest('hex').toUpperCase()!==hash)
     throw Error('SHA-256 inválido: '+path)
   if(name!=='t.tgz')copyFileSync(path,vendor+'/'+name)
@@ -34,7 +34,7 @@ console.log('VoiceNote pronto em extension/manifest.json')
 // file:// cannot fetch neighboring ONNX or WASM files. A classic script
 // packs the same verified bytes for a self-contained module worker.
 const assets={}
-for(const path of [...Object.keys(hashes).filter(x=>x.startsWith('model/')),...files.filter(x=>x.endsWith('.wasm'))]){
+for(const path of [...Object.keys(hashes).filter(x=>x.startsWith('base/')),...files.filter(x=>x.endsWith('.wasm'))]){
   assets[path]=readFileSync(vendor+'/'+path,'base64')
 }
 const lib=readFileSync(vendor+'/transformers.min.js','base64')

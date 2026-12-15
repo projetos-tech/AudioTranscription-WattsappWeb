@@ -1,10 +1,12 @@
-# VoiceNote 0.3.1 · Firefox
+# VoiceNote 0.3.2 · Firefox
 
-Transcrição gratuita de mensagens de voz em português no próprio computador. O Whisper Tiny multilíngue roda em WebAssembly. O idioma é português, sem garantia de ortografia específica do Brasil. Revise o resultado, principalmente com ruído, nomes e números.
+[Abrir VoiceNote no navegador](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/)
+
+Transcrição gratuita de mensagens de voz em português no próprio computador. O Whisper Base multilíngue roda em WebAssembly. O idioma é português, sem garantia de ortografia específica do Brasil. Revise o resultado, principalmente com ruído, nomes e números.
 
 ## Transcrever um arquivo em dois passos
 
-1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.3.1/VoiceNote-0.3.1.zip) e extraia tudo.
+1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.3.2/VoiceNote-0.3.2.zip) e extraia tudo.
 2. Abra **extension/file.html** no Firefox, escolha o áudio e clique em **Transcrever localmente**. Dispensa instalação, conta, Start.cmd e internet. Mantenha a pasta vendor no lugar.
 
 ## Instalar a extensão para o WhatsApp Web

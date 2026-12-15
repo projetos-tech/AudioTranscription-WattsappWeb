@@ -1,6 +1,6 @@
 # Componentes de terceiros
 
-- [Transformers.js 2.17.2](https://github.com/huggingface/transformers.js/tree/2.17.2) e [Whisper Tiny ONNX quantizado](https://huggingface.co/Xenova/whisper-tiny/tree/5332fcc35e32a33b86612b9a57a89be7906102b1) distribuídos sob Apache 2.0 (Apache-2.0.txt).
+- [Transformers.js 2.17.2](https://github.com/huggingface/transformers.js/tree/2.17.2) e [Whisper Base ONNX quantizado](https://huggingface.co/Xenova/whisper-base/tree/64da57285918e20ea79ea5c88eed7197933abaa8) distribuídos sob Apache 2.0 (Apache-2.0.txt).
 - [Whisper original](https://github.com/openai/whisper) © OpenAI, MIT (whisper.txt).
 - [ONNX Runtime Web 1.14.0](https://github.com/microsoft/onnxruntime/tree/v1.14.0) © Microsoft, MIT (ort.txt e notices.txt).
 
