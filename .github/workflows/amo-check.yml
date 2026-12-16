@@ -1,0 +1,27 @@
+name: Firefox AMO candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['amo/**','.github/workflows/amo-check.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node amo/build.mjs
+      - name: Mozilla linter
+        run: npx --yes web-ext@latest lint --source-dir amo-dist --output text
+      - name: Firefox integration test
+        run: |
+          python3 -m pip install selenium --break-system-packages
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v pt-br -s 135 -w sample.wav "Bom dia, mundo. Hoje vamos fazer um teste em português do Brasil."
+          ffmpeg -loglevel error -i sample.wav -c:a libopus sample.ogg
+          sed -e "s/copytree('extension'/copytree('amo-dist'/" -e "s/popup('select')/popup('#again')/" tests/menu.py > test-amo.py
+          python3 -u test-amo.py

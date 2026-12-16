@@ -1,0 +1,18 @@
+# VoiceNote 0.4.2 · Firefox desktop
+
+Free and open source under MIT. No account, subscription, analytics, cloud API or external model fetch at runtime. Third-party licenses are included in vendor.
+
+## Build for Mozilla reviewers
+
+On Ubuntu 24.04 with Node 22+, curl, tar, zip and internet access, start in a fresh source tree. Run from the project root:
+
+    node amo/build.mjs
+    (cd amo-dist && zip -qr ../VoiceNote-0.4.2.zip .)
+
+The first command verifies downloads against checksums.json. The second creates the upload ZIP with manifest.json at its root. No npm dependencies are installed for the build. Ignore the standalone distribution in extension/vendor. Only amo-dist is shipped.
+
+The build uses the unmodified browser distribution of @xenova/transformers 2.17.2 from npm, including ONNX Runtime Web 1.14.0 WASM. The URLs and pinned model revision are in build.mjs. See THIRD_PARTY.md and vendor notices. No JavaScript or WebAssembly code is fetched at runtime.
+
+## Review
+
+Load amo-dist/manifest.json temporarily in Firefox 140+. Click the toolbar icon and pick a short Portuguese audio file, then click Transcrever. No login required. For the WhatsApp Web integration, sign into web.whatsapp.com, reload, play a voice note and open the message menu. Transcrever áudio appears below Baixar. The MAIN world script observes playback on detached audio players to associate a local blob URL with the selected message. Only after the user requests transcription does the isolated script read the audio and send it to the local extension worker. Audio is never sent to a server. Fallback file selection is available if a URL cannot be read.
