@@ -4,7 +4,7 @@ async function portableWorker(){
       const script=document.createElement('script')
       script.src='vendor/portable.js'
       script.onload=resolve
-      script.onerror=()=>reject(Error('Extraia o ZIP completo da versão 0.3.2 e abra extension/file.html. A pasta vendor precisa estar ao lado dele.'))
+      script.onerror=()=>reject(Error('Extraia o ZIP completo da versão 0.4.0 e abra extension/file.html. A pasta vendor precisa estar ao lado dele.'))
       document.head.append(script)
     })
   }
@@ -17,7 +17,7 @@ async function portableWorker(){
   return instance
 }
 
-let worker, idle, busy=false
+let currentModel, worker, idle, busy=false
 
 function stop(){
   worker?.terminate()
@@ -25,7 +25,9 @@ function stop(){
   worker=null
 }
 
-async function recognize(samples){
+async function recognize(samples,model){
+  if(currentModel!==model)stop()
+  currentModel=model
   if(!worker && location.protocol!=='moz-extension:') worker=await portableWorker()
   return new Promise((resolve,reject)=>{
     worker ??= new Worker(browser.runtime.getURL('worker.js'), {type:'module'})
@@ -43,11 +45,11 @@ async function recognize(samples){
       stop()
       reject(Error(e.message || 'Confira se o pacote contém a pasta vendor.'))
     }
-    worker.postMessage(samples,[samples.buffer])
+    worker.postMessage({samples,model},[samples.buffer])
   })
 }
 
-async function localAudio(data){
+async function localAudio(data,model='base'){
   if(busy) return {error:'Outra transcrição está em andamento. Aguarde e tente novamente.'}
   if(!(data instanceof ArrayBuffer) || !data.byteLength || data.byteLength>24000000)
     return {error:'Selecione um áudio de até 24 MB.'}
@@ -62,7 +64,7 @@ async function localAudio(data){
       const channel=audio.getChannelData(c)
       for(let i=0;i<samples.length;i++) samples[i]+=channel[i]/audio.numberOfChannels
     }
-    return await recognize(samples)
+    return await recognize(samples,model)
   }catch(e){
     return {error:e.name==='EncodingError'?'O Firefox não conseguiu ler o áudio. Tente OGG/Opus ou WAV.':e.message}
   }finally{

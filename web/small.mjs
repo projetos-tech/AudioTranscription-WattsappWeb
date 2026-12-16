@@ -12,14 +12,15 @@ const hashes={
   "onnx/encoder_model_quantized.onnx": "969f5ac12974340386bf7a02ea6626003e5e2dee396ffc6ab0eec282bf55ba06",
   "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
 }
-const root='site/vendor/small/'
+const addon=process.argv.includes('--addon')
+const root=addon?'extension/vendor/small/':'site/vendor/small/'
 mkdirSync(root+'onnx',{recursive:true})
 for(const [file,expected] of Object.entries(hashes)){
   const url='https://huggingface.co/Xenova/whisper-small/resolve/'+revision+'/'+file
   execFileSync('curl',['-fsSL','--retry','4','-o','.small.bin',url],{stdio:'inherit'})
   const data=readFileSync('.small.bin')
   if(createHash('sha256').update(data).digest('hex')!==expected)throw Error(file)
-  if(file.endsWith('.onnx')){
+  if(!addon && file.endsWith('.onnx')){
     const step=32*1024*1024
     for(let i=0;i<data.length;i+=step)writeFileSync(root+file+'.'+(i/step),data.subarray(i,i+step))
   }else writeFileSync(root+file,data)

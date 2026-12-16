@@ -1,22 +1,25 @@
-# VoiceNote 0.3.2 · Firefox
+# VoiceNote 0.4.0 · Firefox
 
 [Abrir VoiceNote no navegador](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/)
 
-No site, Whisper Small é o padrão (cerca de 265 MB na primeira transcrição). O navegador pode armazenar os fragmentos do modelo em cache. O áudio é processado na memória da aba e não é enviado ao GitHub. Para dispositivos com pouca memória, selecione Base. A extensão e o pacote offline continuam usando Base.
+No site, Whisper Small é o padrão (cerca de 265 MB na primeira transcrição). O navegador pode armazenar os fragmentos do modelo em cache. O áudio é processado na memória da aba e não é enviado ao GitHub. Para dispositivos com pouca memória, selecione Base. O menu da extensão começa com Base e permite refazer com Small. Ambos vêm no ZIP. A página de arquivos usa Base.
 
 Transcrição gratuita de mensagens de voz em português no próprio computador. O Whisper Base multilíngue roda em WebAssembly. O idioma é português, sem garantia de ortografia específica do Brasil. Revise o resultado, principalmente com ruído, nomes e números.
 
 ## Transcrever um arquivo em dois passos
 
-1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.3.2/VoiceNote-0.3.2.zip) e extraia tudo.
+1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.4.0/VoiceNote-0.4.0.zip) e extraia tudo.
 2. Abra **extension/file.html** no Firefox, escolha o áudio e clique em **Transcrever localmente**. Dispensa instalação, conta, Start.cmd e internet. Mantenha a pasta vendor no lugar.
 
 ## Instalar a extensão para o WhatsApp Web
 
 1. Extraia o ZIP completo com a pasta vendor. O botão Code → Download ZIP do GitHub entrega só os fontes. Para esses arquivos, siga a seção de compilação.
 2. No Firefox 128 ou posterior abra `about:debugging#/runtime/this-firefox`. Remova a versão temporária anterior e use **Carregar extensão temporária** com o manifest.json da nova versão.
-3. Recarregue o WhatsApp Web. Clique em **Transcrever · Local** na mensagem. Se necessário, reproduza a nota por um instante. A integração experimental depende de um elemento de áudio com URL blob acessível.
-4. Se o botão faltar, baixe a mensagem, abra o VoiceNote no menu de extensões, selecione o arquivo e clique em **Transcrever localmente**.
+3. Recarregue o WhatsApp Web. Abra o menu da mensagem de voz e escolha **Transcrever áudio** logo abaixo de **Baixar**.
+4. No pop-up, reproduza, copie ou escolha Small e clique em **Refazer**. Feche pelo ×, Esc ou clicando fora. Uma transcrição em andamento pode terminar em segundo plano.
+5. O acesso direto depende do player da mensagem. Se o WhatsApp ainda não disponibilizou o áudio, reproduza-o por um instante e tente de novo. Se necessário, use **Baixar**, reabra o pop-up e clique em **Escolher áudio**. Se a opção não aparecer, use a aba de arquivos da extensão.
+
+O reconhecimento do menu depende da estrutura do WhatsApp Web. Sem um áudio identificável na mensagem ou sem a opção de download, o botão não é oferecido. O VoiceNote não lê o último áudio global da página para evitar trocar mensagens.
 
 A extensão temporária precisa ser carregada novamente ao reiniciar o Firefox. Não há assinatura da Mozilla nesta pré-alfa.
 
@@ -30,6 +33,6 @@ Só na aba de arquivos, selecione **Na nuvem · Groq**. No Windows com Node.js 2
 
 ## Compilar a partir dos fontes
 
-Com Node.js 22+, curl e tar, execute `node build.mjs` na raiz. O script baixa dependências públicas, verifica SHA-256 e monta extension/vendor. Carregue extension/manifest.json. Para distribuir, compacte a pasta extension com vendor. Para testar a ponte da Groq com uma resposta simulada, pare o servidor e execute `node test.cjs`.
+Com Node.js 22+, curl e tar, execute `node build.mjs` e `node web/small.mjs --addon` na raiz. O script baixa dependências públicas, verifica SHA-256 e monta extension/vendor. Carregue extension/manifest.json. Para distribuir, compacte a pasta extension com vendor. Para testar a ponte da Groq com uma resposta simulada, pare o servidor e execute `node test.cjs`.
 
 [Licença MIT](LICENSE) para o código original. Veja [componentes de terceiros](THIRD_PARTY.md). Projeto independente, sem vínculo com o WhatsApp.
