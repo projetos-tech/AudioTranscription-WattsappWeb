@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "VoiceNote · Pré-alfa",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "permissions": [
     "http://127.0.0.1/*"
   ],
@@ -22,6 +22,16 @@
       "js": [
         "notes.js"
       ]
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "player.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
     }
   ],
   "browser_specific_settings": {

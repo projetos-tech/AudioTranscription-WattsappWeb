@@ -22,7 +22,20 @@ with tempfile.TemporaryDirectory() as folder:
     <div data-id="4"><span data-icon="document"></span><button id="doc">Menu</button></div>
     <div data-id="5"><span data-icon="audio-play"></span><button id="missing">Menu</button></div>
     <div data-id="6"><blockquote><audio></audio></blockquote><button id="quote">Menu</button></div>
+    <div data-id="7"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="external">Menu</button></div>
+    <div data-id="8"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="detached">Menu</button></div>
     <script>
+    let player
+    document.querySelectorAll('.play').forEach((btn,i)=>btn.onclick=async()=>{
+      if(player)player.pause()
+      const data=await fetch('sample.ogg').then(r=>r.blob())
+      player=new Audio(URL.createObjectURL(data))
+      if(!i)document.body.append(player)
+      btn.firstChild.dataset.icon='audio-pause'
+      btn.setAttribute('aria-label','Pausar mensagem de voz')
+      await player.play()
+      document.title='playing'+i
+    })
     fetch('sample.ogg').then(r=>r.blob()).then(b=>{
       document.querySelector('audio').src=URL.createObjectURL(b)
       document.title='ok'
@@ -34,7 +47,8 @@ with tempfile.TemporaryDirectory() as folder:
     }
     </script>""", encoding='utf8')
     manifest=json.loads((addon/'manifest.json').read_text())
-    manifest['content_scripts'][0]['matches']=['http://127.0.0.1/*']
+    for script in manifest['content_scripts']:
+        script['matches']=['http://127.0.0.1/*']
     (addon/'manifest.json').write_text(json.dumps(manifest))
     notes=addon/'notes.js'
     notes.write_text(notes.read_text().replace("mode:'closed'", "mode:'open'"))
@@ -42,6 +56,8 @@ with tempfile.TemporaryDirectory() as folder:
     threading.Thread(target=server.serve_forever,daemon=True).start()
     opts=webdriver.FirefoxOptions()
     opts.add_argument('-headless')
+    opts.set_preference('media.autoplay.default',0)
+    opts.set_preference('media.volume_scale','0.0')
     driver=webdriver.Firefox(options=opts)
     try:
         endpoint=driver.service.service_url+'/session/'+driver.session_id+'/moz/addon/install'
@@ -55,10 +71,15 @@ with tempfile.TemporaryDirectory() as folder:
             find('#'+name).click()
             time.sleep(.25)
             assert find('ul').text.splitlines()==['Baixar','Apagar'], name
-        for name in ['missing','voice']:
+        for name in ['missing','external','missing','detached','voice']:
+            if name in ['external','detached']:
+                find('#'+name).find_element(By.XPATH,'../button[1]').click()
+                wait.until(lambda d:d.title==('playing0' if name=='external' else 'playing1'))
+                time.sleep(.25)
             find('#'+name).click()
             action=wait.until(lambda d:find('[data-voicenote]'))
             assert find('ul').text.splitlines()==['Baixar','Transcrever áudio','Apagar']
+            assert action.find_element(By.CSS_SELECTOR,'svg').is_displayed()
             action.click()
             host=wait.until(lambda d:find('[data-vn-popup]'))
             def popup(selector):
@@ -70,7 +91,7 @@ with tempfile.TemporaryDirectory() as folder:
                 continue
             WebDriverWait(driver,240).until(lambda d:popup('select').is_enabled())
             text=popup('p').text
-            print('VoiceNote result',text[:300],flush=True)
+            print('VoiceNote result',name,text[:300],flush=True)
             assert popup('#copy').is_displayed() and 'dia' in text.lower()
             assert popup('audio').is_displayed()
             popup('#close').click()

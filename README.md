@@ -1,4 +1,4 @@
-# VoiceNote 0.4.0 · Firefox
+# VoiceNote 0.4.1 · Firefox
 
 [Abrir VoiceNote no navegador](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/)
 
@@ -8,7 +8,7 @@ Transcrição gratuita de mensagens de voz em português no próprio computador.
 
 ## Transcrever um arquivo em dois passos
 
-1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.4.0/VoiceNote-0.4.0.zip) e extraia tudo.
+1. [Baixe o pacote completo](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.4.1/VoiceNote-0.4.1.zip) e extraia tudo.
 2. Abra **extension/file.html** no Firefox, escolha o áudio e clique em **Transcrever localmente**. Dispensa instalação, conta, Start.cmd e internet. Mantenha a pasta vendor no lugar.
 
 ## Instalar a extensão para o WhatsApp Web
@@ -18,6 +18,8 @@ Transcrição gratuita de mensagens de voz em português no próprio computador.
 3. Recarregue o WhatsApp Web. Abra o menu da mensagem de voz e escolha **Transcrever áudio** logo abaixo de **Baixar**.
 4. No pop-up, reproduza, copie ou escolha Small e clique em **Refazer**. Feche pelo ×, Esc ou clicando fora. Uma transcrição em andamento pode terminar em segundo plano.
 5. O acesso direto depende do player da mensagem. Se o WhatsApp ainda não disponibilizou o áudio, reproduza-o por um instante e tente de novo. Se necessário, use **Baixar**, reabra o pop-up e clique em **Escolher áudio**. Se a opção não aparecer, use a aba de arquivos da extensão.
+
+A partir da 0.4.1, recarregue a aba antes de dar play. Para players compartilhados ou fora do DOM, a extensão observa o início da reprodução e o botão de pausa na mensagem. Mantém uma referência à URL local por até cinco minutos de uso, vinculada ao elemento e ao identificador da mensagem. Só lê os bytes ao solicitar a transcrição. Se o WhatsApp revogar a URL ou usar streaming sem um arquivo acessível, use a seleção manual.
 
 O reconhecimento do menu depende da estrutura do WhatsApp Web. Sem um áudio identificável na mensagem ou sem a opção de download, o botão não é oferecido. O VoiceNote não lê o último áudio global da página para evitar trocar mensagens.
 

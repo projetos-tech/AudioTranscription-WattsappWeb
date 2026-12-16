@@ -5,6 +5,16 @@
   const download=/^(baixar|download|descargar)$/i
   const voice=/^(reproduzir|tocar|pausar|play|pause|ouvir).*(áudio|audio|voz|voice|mensagem de voz)/i
   const audioIcon='[data-icon="audio-play"],[data-icon="audio-pause"],[data-icon="ptt"],[data-testid="audio-play"],[data-testid="audio-pause"],[data-testid="audio-message"],[data-testid="ptt-message"],[data-icon="ptt-status"],[data-icon="audio-waveform"]'
+  function icon(){
+    const ns='http://www.w3.org/2000/svg'
+    const svg=document.createElementNS(ns,'svg')
+    for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'20',height:'20',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v)
+    const path=document.createElementNS(ns,'path')
+    path.setAttribute('d','M3 9v5m4-9v13m4-11v9m4-11h6m-6 5h6m-6 5h4m-8 5h10')
+    svg.append(path)
+    svg.style.flex='none'
+    return svg
+  }
   let target, inserted, closePopup, frame, expiry
   function own(row,selector){
     return [...row.querySelectorAll(selector)].filter(el=>el.closest(rowSelector)===row &&
@@ -66,11 +76,22 @@
     action.setAttribute('role','menuitem')
     action.dataset.voicenote='transcribe'
     action.textContent='Transcrever áudio'
+    const glyph=icon()
+    action.prepend(glyph)
     const rect=item.getBoundingClientRect()
     const css=getComputedStyle(item)
     action.style.cssText='display:flex;align-items:center;box-sizing:border-box;white-space:nowrap;width:100%;border:0;cursor:pointer;background:transparent;color:inherit;padding:0 18px;text-align:left;font:inherit'
     action.style.minHeight=Math.max(36,rect.height)+'px'
     action.style.fontSize=css.fontSize
+    action.style.gap='12px'
+    const native=item.querySelector('svg,[data-icon]')
+    if(native){
+      const box=native.getBoundingClientRect()
+      const inset=box.left-rect.left
+      if(inset>=4&&inset<=48)action.style.paddingLeft=inset+'px'
+      if(box.width>=15&&box.width<=28)glyph.setAttribute('width',box.width)
+      glyph.style.color=getComputedStyle(native).color
+    }
     action.onmouseenter=()=>action.style.background='rgba(128,140,145,.16)'
     action.onmouseleave=()=>action.style.background='transparent'
     inserted=action
@@ -92,11 +113,20 @@
     item.after(inserted)
     if(action.getBoundingClientRect().bottom>innerHeight)action.scrollIntoView({block:'nearest'})
   }
+  function attachedSource(t){
+    let source=''
+    const receive=e=>{if(typeof e.detail==='string')source=e.detail}
+    t.row.addEventListener('vn-player-source',receive)
+    try{t.row.dispatchEvent(new CustomEvent('vn-request-player',{bubbles:true}))}
+    finally{t.row.removeEventListener('vn-player-source',receive)}
+    return source
+  }
   async function read(t){
     if(!valid(t))throw Error('A mensagem mudou. Abra novamente o menu do áudio.')
     const sources=own(t.row,'audio').map(a=>a.currentSrc||a.src||a.querySelector('source')?.src)
+    if(!sources.some(u=>u?.startsWith('blob:'+location.origin+'/')))sources.push(attachedSource(t))
     const urls=[...new Set(sources.filter(u=>u?.startsWith('blob:'+location.origin+'/')))]
-    if(urls.length!==1)throw Error('Reproduza a nota por um instante e tente novamente. Se necessário, use Baixar e escolha o arquivo aqui.')
+    if(urls.length!==1)throw Error('Não consegui associar o arquivo a esta mensagem. Feche o painel, inicie a reprodução pelo botão da própria mensagem e abra Transcrever áudio outra vez. Se necessário, escolha o arquivo baixado.')
     try{
       const r=await fetch(urls[0])
       const blob=await r.blob()
@@ -126,6 +156,8 @@
     <input hidden type="file" accept="audio/*,.ogg,.opus"></footer></section>`
     document.body.append(host)
     const q=s=>root.querySelector(s),panel=q('section'),out=q('p'),play=q('audio'),copy=q('#copy'),again=q('#again'),pick=q('#pick'),model=q('select')
+    q('b').prepend(icon())
+    q('b').style.cssText='display:flex;align-items:center;gap:9px'
     const rect=t.row.getBoundingClientRect()
     panel.style.right=Math.max(12,Math.min(innerWidth-356,innerWidth-rect.right+12))+'px'
     panel.style.top=Math.max(12,Math.min(innerHeight-390,rect.top))+'px'

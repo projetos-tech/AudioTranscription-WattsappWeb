@@ -1,0 +1,33 @@
+name: Pacote 0.4.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/package-0.4.1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.repository == 'projetos-tech/AudioTranscription-WattsappWeb' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          test "$(node -p "require('./extension/manifest.json').version")" = 0.4.1
+          node build.mjs
+          node test.cjs
+          node web/small.mjs --addon
+          python3 -m pip install selenium --break-system-packages
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg
+          espeak-ng -v pt-br -s 135 -w sample.wav "Bom dia, mundo. Hoje vamos fazer um teste em português do Brasil."
+          ffmpeg -loglevel error -i sample.wav -c:a libopus sample.ogg
+          python3 -u tests/menu.py
+          zip -qr VoiceNote-0.4.1.zip extension README.md LICENSE THIRD_PARTY.md Start.cmd server.cjs
+          unzip -tq VoiceNote-0.4.1.zip
+      - name: Publicar pré-alfa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.4.1 VoiceNote-0.4.1.zip --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.4.1' --notes 'Extraia o ZIP, carregue extension/manifest.json como extensão temporária no Firefox e recarregue o WhatsApp Web. Em uma mensagem de voz, abra o menu e selecione Transcrever áudio abaixo de Baixar. Base e Small incluídos.'
