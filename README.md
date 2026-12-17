@@ -1,4 +1,12 @@
-# VoiceNote 0.4.1 · Firefox
+# VoiceNote · Transcrição local em português
+
+## Chrome 140+ para computador · 0.4.2
+
+[Baixar a prévia para Chrome](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/chrome-v0.4.2/VoiceNote-Chrome-0.4.2.zip) · [Guia ilustrado](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/chrome.html) · [Compilação e testes](chrome/README.md) · [Privacidade](chrome/PRIVACY.md)
+
+Extraia o ZIP em uma pasta permanente. Em `chrome://extensions`, ative o modo do desenvolvedor e escolha **Carregar sem compactação**. Selecione a pasta com `manifest.json` e recarregue o WhatsApp Web. A edição Chrome traz o Whisper Base e recebe atualizações manuais.
+
+## Firefox 0.4.1 e site
 
 [Abrir VoiceNote no navegador](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/)
 
@@ -38,3 +46,4 @@ Só na aba de arquivos, selecione **Na nuvem · Groq**. No Windows com Node.js 2
 Com Node.js 22+, curl e tar, execute `node build.mjs` e `node web/small.mjs --addon` na raiz. O script baixa dependências públicas, verifica SHA-256 e monta extension/vendor. Carregue extension/manifest.json. Para distribuir, compacte a pasta extension com vendor. Para testar a ponte da Groq com uma resposta simulada, pare o servidor e execute `node test.cjs`.
 
 [Licença MIT](LICENSE) para o código original. Veja [componentes de terceiros](THIRD_PARTY.md). Projeto independente, sem vínculo com o WhatsApp.
+
