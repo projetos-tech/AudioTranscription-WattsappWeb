@@ -1,0 +1,48 @@
+name: VoiceNote Chrome 0.4.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/chrome-042.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm install --prefix chrome --include=dev --no-save --ignore-scripts sharp@0.34.5 playwright@1.56.1
+          node chrome/build.cjs
+          node -e "const m=require('./chrome-dist/manifest.json'); if(m.version!=='0.4.2'||m.manifest_version!==3)process.exit(1)"
+          for f in chrome-dist/*.js; do node --check "$f"; done
+          (cd chrome-dist && zip -qr ../VoiceNote-Chrome-0.4.2.zip .)
+          unzip -tq VoiceNote-Chrome-0.4.2.zip
+          sha256sum VoiceNote-Chrome-0.4.2.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chrome
+          path: |
+            VoiceNote-Chrome-0.4.2.zip
+            SHA256SUMS.txt
+  release:
+    needs: build
+    if: github.repository == 'projetos-tech/AudioTranscription-WattsappWeb' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: chrome
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create chrome-v0.4.2 VoiceNote-Chrome-0.4.2.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.4.2 · Chrome' --notes 'Baixe VoiceNote-Chrome-0.4.2.zip e extraia em uma pasta permanente. Em chrome://extensions ative o modo do desenvolvedor e clique em Carregar sem compactação. Selecione a pasta com manifest.json e recarregue o WhatsApp Web. Chrome 140+ para computador. Whisper Base local em português. Atualizações manuais. [Guia ilustrado](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/chrome.html)'
+

@@ -13,3 +13,6 @@ node_modules/
 .cache/
 extension/vendor/
 *.zip
+
+chrome-dist/
+build-*/
