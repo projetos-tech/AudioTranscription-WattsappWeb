@@ -1,14 +1,14 @@
 # VoiceNote · Transcrição local em português
 
-## Prévia 0.5.1 para computador
+## Prévia 0.5.2 para computador
 
-[Firefox 140+ · ZIP temporário](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.1/VoiceNote-Firefox-0.5.1.zip) · [Chrome 140+ · ZIP](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.1/VoiceNote-Chrome-0.5.1.zip) · [Arquivos e SHA-256](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.5.1)
+[Firefox 140+ · ZIP temporário](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.2/VoiceNote-Firefox-0.5.2.zip) · [Chrome 140+ · ZIP](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.2/VoiceNote-Chrome-0.5.2.zip) · [Arquivos e SHA-256](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.5.2)
 
 > **Reprodução e confirmação de escuta.** Ao dar Play em uma mensagem de voz, você também inicia a transcrição local. A opção **Transcrever áudio** abaixo de **Baixar** pode iniciar a reprodução para acessar o arquivo e tentar pausá-la logo depois. Um trecho pode ser audível e o WhatsApp pode marcar a mensagem como ouvida, mesmo que você só queira ler o texto. Use o recurso se aceitar esse comportamento.
 
 1. No Firefox, abra 'about:debugging#/runtime/this-firefox', escolha **Carregar extensão temporária** e selecione o ZIP do Firefox. A prévia sai ao reiniciar o navegador. Não renomeie o ZIP para XPI.
 2. Como alternativa, no Chrome extraia o ZIP do Chrome em uma pasta permanente. Em 'chrome://extensions', ative o modo do desenvolvedor e selecione **Carregar sem compactação** na pasta com manifest.json. [Guia ilustrado](https://projetos-tech.github.io/AudioTranscription-WattsappWeb/chrome.html).
-3. Recarregue o WhatsApp Web. Dê Play e continue ouvindo ou pause. O painel aparece na mensagem e permite copiar ou recolher o texto. O clique fora mantém o painel aberto. Para desativar a transcrição ao dar Play, abra o ícone do VoiceNote e desmarque **Transcrever ao dar Play**. O menu continua disponível.
+3. Recarregue o WhatsApp Web. Dê Play e continue ouvindo ou pause. O painel ocupa a parte inferior do próprio balão de áudio e permite copiar ou recolher o texto. O clique fora mantém o painel aberto. Para desativar a transcrição ao dar Play, abra o ícone do VoiceNote e desmarque **Transcrever ao dar Play**. O menu continua disponível.
 4. Se a captura falhar, reproduza a nota manualmente ou baixe a gravação e use **Arquivo**. Também é possível transcrever um arquivo pelo ícone da extensão.
 
 Os trabalhos são enfileirados por aba. Depois que o áudio é obtido, a transcrição pode terminar mesmo ao trocar de conversa. O resultado é reaproveitado pelo identificador da mensagem enquanto a aba está aberta. Recarregar ou fechar a aba limpa o histórico em memória. Apenas a preferência de transcrição automática é salva. Evite compartilhar a tela enquanto o texto estiver visível.
@@ -26,4 +26,3 @@ Whisper Small incluído (ZIP de aproximadamente 166 MB). O Small usa mais memór
 Projeto gratuito e de código aberto sob licença MIT. Veja LICENSE e THIRD_PARTY.md. Sem afiliação com WhatsApp ou Meta.
 
 [Documentação das versões anteriores e do servidor opcional](LEGACY.md)
-

@@ -10,7 +10,7 @@ const put=(name,data)=>writeFileSync('amo-dist/'+name,data.trimEnd()+'\n')
 const m=JSON.parse(read('manifest.json'))
 m.name='VoiceNote – Transcrição de áudio'
 m.description='Transcreva áudios do WhatsApp Web em português com o Whisper Small no próprio dispositivo. Gratuito e de código aberto.'
-m.version='0.5.1'
+m.version='0.5.2'
 m.icons={48:'icon.svg',96:'icon.svg'}
 m.browser_action.default_icon='icon.svg'
 m.permissions=['storage']
@@ -49,6 +49,3 @@ put('notes.js',read('notes.js'))
 for(const file of ['file.html','notes.js','engine.js','manifest.json','manual.js','background.js']){
   if(/Groq|127\.0\.0\.1|portableWorker|model\.selectedOptions|model\.value|value="small"/i.test(readFileSync('amo-dist/'+file,'utf8')))throw Error(file)
 }
-
-
-

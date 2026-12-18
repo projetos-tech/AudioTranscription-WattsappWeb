@@ -8,7 +8,7 @@ async function run(){
  const page=await ctx.newPage()
  page.on('pageerror',e=>console.log(e.message))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
- await ctx.route('https://web.whatsapp.com/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<body><div data-id="a"><button>Voz</button><audio></audio></div><div data-id="c"><section style="margin-left:62px;background:#252525;width:336px;height:66px"><button id="play" aria-label="Reproduzir áudio"><i data-icon="audio-play">Play</i></button></section><aside>👍</aside></div><div data-id="d" class="message-out"><section class="copyable-text" style="width:290px;background:#095443;margin-left:auto;min-height:50px"><button id="start"><i data-icon="audio-play">Ouvir</i></button><button id="menu">Menu</button></section></div><div data-id="b"><button>Texto</button></div><div role="menu"><button role="menuitem">Baixar</button></div></body>'}))
+ await ctx.route('https://web.whatsapp.com/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<body><div data-id="a"><button>Voz</button><audio></audio></div><div data-id="c"><section style="display:flex;align-items:center;box-sizing:border-box;overflow:hidden;margin-left:62px;background:#252525;width:336px;height:66px"><button id="play" aria-label="Reproduzir áudio"><i data-icon="audio-play">Play</i></button></section><aside>👍</aside></div><div data-id="d" class="message-out"><section class="copyable-text" style="width:290px;background:#095443;margin-left:auto;min-height:50px"><button id="start"><i data-icon="audio-play">Ouvir</i></button><button id="menu">Menu</button></section></div><div data-id="b"><button>Texto</button></div><div role="menu"><button role="menuitem">Baixar</button></div></body>'}))
  await page.goto('https://web.whatsapp.com/')
  await page.evaluate(b=>document.querySelector('audio').src=URL.createObjectURL(new Blob([Uint8Array.fromBase64(b)],{type:'audio/wav'})),require('fs').readFileSync(audio).toString('base64'))
  await page.getByText('Texto').click()
@@ -52,11 +52,16 @@ async function run(){
      const note=await row.locator('[data-vn-inline]').boundingBox()
      console.log('Alignment',id,frame.x,frame.width,note.x,note.width)
      assert(Math.abs(frame.x-note.x)<1&&Math.abs(frame.width-note.width)<1)
-     if(id==='c')assert(note.y>=frame.y+frame.height)
+     assert.equal(await row.locator('section > [data-vn-inline]').count(),1)
+     assert(note.y+note.height<=frame.y+frame.height+1)
+     if(id==='c')assert(note.y>=frame.y+65)
+     const control=await row.locator('button').first().boundingBox()
+     assert(control.y+control.height<=note.y)
    }
  }
  await page.evaluate(()=>document.querySelector('[data-id=c]').dataset.id='recycled')
  await page.waitForSelector('[data-id=recycled] [data-vn-inline]',{state:'detached'})
+ assert.equal((await page.locator('[data-id=recycled] section').boundingBox()).height,66)
  await page.evaluate(()=>document.querySelector('[data-id=recycled]').dataset.id='c')
  await page.waitForSelector('[data-id=c] [data-vn-inline]')
  assert.match(await status(),/Recolher/)
@@ -92,8 +97,3 @@ async function run(){
  }finally{await ctx.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})
-
-
-
-
-

@@ -212,70 +212,64 @@
     }catch(e){fail(id,e.message||'Reproduza o áudio e tente novamente.')}
   }
 
-  // Measure the visible player, excluding the chat gutter, avatar and reaction bar.
+  // Prefer the painted message surface over the waveform or the outer chat row.
   function frameFor(row){
-    const anchor=own(row,audioIcon+',audio').find(el=>el.getClientRects().length)||playButton(row)
-    let candidate
-    for(let node=anchor;node&&node!==row;node=node.parentElement){
-      const box=node.getBoundingClientRect()
-      if(box.width<150||box.height<32)continue
-      const css=getComputedStyle(node)
-      if(css.backgroundColor!=='rgba(0, 0, 0, 0)'&&css.backgroundColor!=='transparent')return node
-      if(node.matches('.copyable-text,[data-testid="msg-container"],[data-testid="audio-message"],[data-testid="ptt-message"]'))candidate=node
-      else if(!candidate&&box.width<=420)candidate=node
+    const marker=own(row,audioIcon+',audio,[role="slider"],canvas').find(n=>n.getClientRects().length)
+    const anchor=playButton(row)||marker||own(row,'[aria-label]').find(n=>voice.test(n.ariaLabel))
+    let audio,container,compact
+    for(let n=anchor;n&&n!==row;n=n.parentElement){
+      if(n.matches('button,[role="button"],audio,canvas,svg,[role="slider"]'))continue
+      const rect=n.getBoundingClientRect()
+      if(rect.width<140||rect.height<28)continue
+      const style=getComputedStyle(n)
+      if(style.display==='contents'||style.display==='inline')continue
+      if(!['transparent','rgba(0, 0, 0, 0)'].includes(style.backgroundColor))return n
+      if(n.matches('[data-testid="msg-container"],.copyable-text'))container??=n
+      if(n.matches('[data-testid="audio-message"],[data-testid="ptt-message"]'))audio??=n
+      if(rect.width<=440&&rect.height>=44)compact??=n
     }
-    return candidate||row
+    return container||audio||compact||row
   }
-  const layouts=new WeakMap()
-  const resize=new ResizeObserver(entries=>{
-    for(const {target} of entries)layouts.get(target)?.()
-  })
-  function attach(row,host,id){
+
+  function attach(row,host){
     const frame=frameFor(row)
-    const sent=row.closest('.message-out')||row.querySelector('.message-out')||id.startsWith('true_')
     const css=getComputedStyle(frame)
-    // A normal block or vertical flex bubble can grow with the transcript.
-    // Fixed-height players and horizontal controls must keep their original layout.
-    const inside=frame!==row&&frame.matches('.copyable-text,[data-testid="msg-container"]')&&
-      (css.display==='block'||(css.display==='flex'&&css.flexDirection==='column'))&&
-      css.overflowY==='visible'&&css.maxHeight==='none'&&!frame.style.height
-    if(inside){
-      host.style.cssText='width:0;min-width:100%;align-self:stretch'
-      frame.append(host)
-      return ()=>{}
+    const bottom=parseFloat(css.paddingBottom)||0
+    const originalHeight=frame.offsetHeight
+    const before=new Map()
+    function set(name,value){
+      if(!before.has(name))before.set(name,[frame.style.getPropertyValue(name),frame.style.getPropertyPriority(name)])
+      if(frame.style.getPropertyValue(name)!==value)frame.style.setProperty(name,value,'important')
     }
-    let parent=frame
-    while(parent!==row){
-      const style=getComputedStyle(parent.parentElement)
-      if(style.display==='block'||(style.display==='flex'&&style.flexDirection==='column'))break
-      parent=parent.parentElement
-    }
-    if(parent===row)row.append(host)
-    else parent.after(host)
-    host.style.cssText='margin:0;align-self:flex-start;position:relative;border-radius:0 0 8px 8px'
-    let offset=0
-    function align(){
-      if(!host.isConnected||!frame.isConnected)return
-      const box=frame.getBoundingClientRect()
-      const width=frame===row?Math.min(340,box.width):box.width
-      host.style.width=width+'px'
-      const left=frame===row&&sent?box.right-width:box.left
-      offset+=left-host.getBoundingClientRect().left
-      host.style.left=offset+'px'
-      const bg=getComputedStyle(frame).backgroundColor
-      host.style.backgroundColor=bg==='rgba(0, 0, 0, 0)'?
-        (sent?'var(--outgoing-background,inherit)':'var(--incoming-background,inherit)'):bg
-    }
-    for(const el of new Set([frame,row,host])){
-      layouts.set(el,align)
-      resize.observe(el)
-    }
-    align()
-    return ()=>{
-      for(const el of [frame,row,host]){
-        if(layouts.get(el)===align){resize.unobserve(el);layouts.delete(el)}
+    // Reserve space INSIDE the native frame. Keep the horizontal player, avatar
+    // and controls in their original flex/grid track. Never wrap React children.
+    if(css.position==='static')set('position','relative')
+    host.style.cssText='position:absolute;inset:auto 0 0 0;width:auto;margin:0;padding:0;box-sizing:border-box;background:transparent'
+    frame.append(host)
+    let reserved=-1
+    function fit(){
+      if(host.parentNode!==frame||!frame.isConnected)return
+      const height=host.offsetHeight
+      if(height===reserved)return
+      reserved=height
+      set('padding-bottom',(bottom+height)+'px')
+      // A border-box player with explicit height consumes padding instead of
+      // growing. Preserve the space its controls occupied before insertion.
+      if(before.has('min-height')||frame.offsetHeight<originalHeight+height-1){
+        if(css.boxSizing==='border-box')set('min-height',(originalHeight+height)+'px')
       }
     }
+    const observer=new ResizeObserver(fit)
+    observer.observe(host)
+    fit()
+    return {frame,fit,dispose(){
+      observer.disconnect()
+      for(const [name,[value,priority]] of before){
+        if(value)frame.style.setProperty(name,value,priority)
+        else frame.style.removeProperty(name)
+      }
+      host.remove()
+    }}
   }
   function render(row,job){
     const id=row.dataset.id
@@ -283,7 +277,7 @@
     let host=prev?.host
     if(!host?.isConnected||prev.id!==id){
       prev?.dispose()
-      host?.remove()
+
       host=document.createElement('div')
       host.dataset.vnInline=''
       const root=host.attachShadow({mode:'closed'})
@@ -291,7 +285,7 @@
         :host{display:block;clear:both;box-sizing:border-box;flex:none;min-width:0;
           max-width:none;color:inherit;font:inherit;cursor:auto}
         article{border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);
-          padding:7px 10px 5px;margin-top:5px;text-align:start}
+          padding:7px 10px 8px;margin:0 7px;text-align:start}
         p{font-size:14px;line-height:1.45;margin:0 0 4px;white-space:pre-wrap;
           overflow-wrap:anywhere;user-select:text;cursor:text}
         footer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px/1.4 system-ui}
@@ -321,8 +315,8 @@
         e.target.value=''
         if(file&&valid({row,id}))start({row,id},null,file)
       }
-      const dispose=attach(row,host,id)
-      views.set(row,{id,host,q,dispose})
+      const layout=attach(row,host)
+      views.set(row,{id,host,q,...layout})
     }
     const {q}=views.get(row)
     q('p').textContent=job.text||job.error||''
@@ -332,6 +326,7 @@
     q('#fold').hidden=!job.text
     q('#fold').textContent=job.fold?'Mostrar transcrição':'Recolher'
     q('#retry').hidden=q('#pick').hidden=!job.error
+    views.get(row).fit()
   }
   // Virtualized messages can disappear or reuse their row while a job runs.
   new MutationObserver(records=>{
@@ -339,7 +334,7 @@
     for(const record of records){
       if(record.type!=='attributes')continue
       const row=record.target,view=views.get(row)
-      if(view&&view.id!==row.dataset.id){view.dispose();view.host.remove();views.delete(row)}
+      if(view&&view.id!==row.dataset.id){view.dispose();views.delete(row)}
     }
     if(paintFrame)return
     paintFrame=requestAnimationFrame(()=>{
@@ -349,7 +344,7 @@
         if(!view&&!job)continue
         if(!job||!isAudio(row)||view?.id!==row.dataset.id){
           view?.dispose()
-          view?.host.remove()
+
           views.delete(row)
         }
         if(job&&!views.get(row)?.host.isConnected&&isAudio(row))render(row,job)
@@ -357,5 +352,3 @@
     })
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-id']})
 })()
-
-

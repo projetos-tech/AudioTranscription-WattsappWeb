@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as folder:
     <div data-id="4"><span data-icon="document"></span><button id="doc">Menu</button></div>
     <div data-id="5"><span data-icon="audio-play"></span><button id="missing">Menu</button></div>
     <div data-id="6"><blockquote><audio></audio></blockquote><button id="quote">Menu</button></div>
-    <div data-id="7"><section style="margin-left:62px;width:336px;height:66px;background:#252525"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button></section><button id="external">Menu</button></div>
+    <div data-id="7"><section style="margin-left:62px;width:336px;height:66px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;background:#252525"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button></section><button id="external">Menu</button></div>
     <div data-id="8"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="detached">Menu</button></div>
     <script>
     window.player=null
@@ -100,17 +100,19 @@ with tempfile.TemporaryDirectory() as folder:
                 for width in [336,257]:
                     driver.execute_script("arguments[0].style.width=arguments[1]+'px'",frame,width)
                     wait.until(lambda d:abs(note.rect['x']-frame.rect['x'])<1 and abs(note.rect['width']-width)<1)
-                    assert note.rect['y'] >= frame.rect['y']+frame.rect['height']
+                    assert note.find_element(By.XPATH,'..')==frame
+                    assert note.rect['y'] >= frame.rect['y']+65
+                    assert note.rect['y']+note.rect['height'] <= frame.rect['y']+frame.rect['height']+1
+                expanded=frame.rect['height']
             text=panel(name,'p').text
             print('VoiceNote result',name,text[:300],flush=True)
             assert 'dia' in text.lower()
             panel(name,'#fold').click()
             assert not panel(name,'p').is_displayed()
+            if name=='external': wait.until(lambda d:frame.rect['height']<expanded)
             panel(name,'#fold').click()
             assert panel(name,'p').text==text
         print('PASS playback, menu order, negative cases, fallback, inline Whisper, collapse')
     finally:
         driver.quit()
         server.shutdown()
-
-
