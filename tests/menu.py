@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as folder:
     <div data-id="7"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="external">Menu</button></div>
     <div data-id="8"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="detached">Menu</button></div>
     <script>
-    let player
+    window.player=null
     document.querySelectorAll('.play').forEach((btn,i)=>btn.onclick=async()=>{
       if(player)player.pause()
       const data=await fetch('sample.ogg').then(r=>r.blob())
@@ -79,8 +79,8 @@ with tempfile.TemporaryDirectory() as folder:
                 find('#external').find_element(By.XPATH,'../button[1]').click()
                 wait.until(lambda d:d.title=='playing0')
                 wait.until(lambda d:panel(name,'footer').is_displayed())
-                assert not driver.execute_script('return player.paused')
-                driver.execute_script('player.pause()')
+                assert not driver.execute_script('return window.player.paused')
+                driver.execute_script('window.player.pause()')
             else:
                 find('#'+name).click()
                 action=wait.until(lambda d:find('[data-voicenote]'))
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as folder:
                 continue
             if name=='detached':
                 wait.until(lambda d:d.title=='playing1')
-                assert driver.execute_script('return player.paused')
+                assert driver.execute_script('return window.player.paused')
             WebDriverWait(driver,180).until(lambda d:panel(name,'#copy').is_displayed())
             text=panel(name,'p').text
             print('VoiceNote result',name,text[:300],flush=True)
@@ -105,3 +105,4 @@ with tempfile.TemporaryDirectory() as folder:
     finally:
         driver.quit()
         server.shutdown()
+

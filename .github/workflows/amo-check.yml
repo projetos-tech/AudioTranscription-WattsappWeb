@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['amo/**','.github/workflows/amo-check.yml']
+    paths: ['amo/**','tests/menu.py','extension/notes.js','extension/player.js','.github/workflows/amo-check.yml']
 permissions:
   contents: read
 jobs:
@@ -62,3 +62,4 @@ jobs:
         run: |
           sha256sum -c SHA256SUMS.txt
           gh release create v0.5.0 VoiceNote-*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.5.0 · Firefox e Chrome' --notes 'Transcrição local ao dar Play ou escolher Transcrever áudio. O menu pode iniciar a reprodução e marcar a nota como ouvida. O texto permanece na aba até recarregar. Desative o modo automático pelo ícone da extensão. Firefox 140+ para testes temporários via about:debugging. Chrome 140+ por pasta extraída em chrome://extensions. Recarregue o WhatsApp Web após instalar. Veja as instruções no README.'
+
