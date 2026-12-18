@@ -11,9 +11,10 @@ self.fetch=async(resource,options)=>{
   let offset=0
   return new Response(new ReadableStream({
     async pull(controller){
-      const response=await request(url+'.'+offset/step)
+      const response=await request(url+'.'+offset/step+'.gz')
       if(!response.ok)throw Error('Parte do modelo indisponível.')
-      const bytes=new Uint8Array(await response.arrayBuffer())
+      const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
+      const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
       if(bytes.length!==Math.min(step,size-offset))throw Error('Modelo incompleto.')
       offset+=bytes.length
       controller.enqueue(bytes)

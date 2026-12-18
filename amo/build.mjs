@@ -1,3 +1,4 @@
+import {gzipSync,gunzipSync} from 'node:zlib'
 import {readFileSync,writeFileSync,cpSync,mkdirSync,existsSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -32,8 +33,12 @@ for(const file of Object.keys((await import('./small.mjs')).hashes)){
     continue
   }
   sizes[file]=data.length
-  for(let offset=0;offset<data.length;offset+=step)
-    writeFileSync(root+file+'.'+offset/step,data.subarray(offset,offset+step))
+  for(let offset=0;offset<data.length;offset+=step){
+    const part=data.subarray(offset,offset+step)
+    const packed=gzipSync(part,{level:9})
+    if(!gunzipSync(packed).equals(part))throw Error('Weight verification failed')
+    writeFileSync(root+file+'.'+offset/step+'.gz',packed)
+  }
 }
 put('weights.js','export const step='+step+', sizes='+JSON.stringify(sizes))
 cpSync('amo/fragments.js','amo-dist/fragments.js')

@@ -20,3 +20,5 @@ Load amo-dist/manifest.json temporarily in Firefox 140+. Click the toolbar icon 
 
 
 Whisper Small weights are SHA-256 verified before packaging. Each ONNX file is bundled as numbered parts of up to 32 MiB. The worker reads them in order via fragments.js and weights.js from extension URLs only.
+
+The store build uses gzip for model data only. Each ONNX fragment is checked against the original bytes after decompression during the build. The worker uses DecompressionStream locally. All executable files are unchanged by this compression step. Build on Linux with Node 24 from nodejs.org and install curl and tar with apt. Run node amo/build.mjs in a clean source directory. The resulting extension is in amo-dist.
