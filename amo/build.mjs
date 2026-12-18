@@ -18,8 +18,25 @@ m.browser_specific_settings.gecko={id:'voicenote@local.invalid',strict_min_versi
 m.content_security_policy="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; worker-src 'self'; connect-src 'self'"
 put('manifest.json',JSON.stringify(m,null,2))
 for(const name of ['icon.svg','manual.js'])cpSync('amo/'+name,'amo-dist/'+name)
-for(const name of ['small','Apache-2.0.txt','LICENSE','THIRD_PARTY.md','notices.txt','ort.txt','whisper.txt','transformers.min.js','ort-wasm-simd.wasm','ort-wasm.wasm'])
+for(const name of ['Apache-2.0.txt','LICENSE','THIRD_PARTY.md','notices.txt','ort.txt','whisper.txt','transformers.min.js','ort-wasm-simd.wasm','ort-wasm.wasm'])
   cpSync('extension/vendor/'+name,'amo-dist/vendor/'+name,{recursive:true})
+// Package the verified weights in 32 MiB parts, as on the website.
+const root='amo-dist/vendor/small/'
+mkdirSync(root+'onnx',{recursive:true})
+const sizes={}
+const step=32*1024*1024
+for(const file of Object.keys((await import('./small.mjs')).hashes)){
+  const data=readFileSync('extension/vendor/small/'+file)
+  if(!file.endsWith('.onnx')){
+    writeFileSync(root+file,data)
+    continue
+  }
+  sizes[file]=data.length
+  for(let offset=0;offset<data.length;offset+=step)
+    writeFileSync(root+file+'.'+offset/step,data.subarray(offset,offset+step))
+}
+put('weights.js','export const step='+step+', sizes='+JSON.stringify(sizes))
+cpSync('amo/fragments.js','amo-dist/fragments.js')
 put('player.js',read('player.js'))
 put('background.js',read('background.js').replace("msg.model==='small'?'small':'base'","'small'"))
 put('engine.js',read('engine.js').replace("model='base'","model='small'").replace(/^[\s\S]*?let currentModel/,'let currentModel').replace(/^.*portableWorker.*$/m,''))
@@ -27,10 +44,11 @@ put('file.html',read('file.html').replace('0.4.1',m.version)
   .replace('<footer>', '<label><input id="auto" type="checkbox" style="display:inline;width:auto" checked> Transcrever ao dar Play no WhatsApp Web</label><p>Transcrever áudio pode iniciar a reprodução e marcar a mensagem como ouvida. O texto fica na aba até recarregar.</p><footer>')
   .replace(/<label>Onde[\s\S]*?<\/p>/,'<p>Whisper Small · O áudio fica neste dispositivo. Limite de 10 minutos por arquivo.</p>')
   .replace(/ <button id="retry".*?<\/button>/,''))
-put('worker.js',read('worker.js').replace('Experimente o outro modelo.','Tente um trecho mais curto.'))
+put('worker.js',"import './fragments.js'\n"+read('worker.js').replace('Experimente o outro modelo.','Tente um trecho mais curto.'))
 put('notes.js',read('notes.js'))
 for(const file of ['file.html','notes.js','engine.js','manifest.json','manual.js','background.js']){
   if(/Groq|127\.0\.0\.1|portableWorker|model\.selectedOptions|model\.value|value="small"/i.test(readFileSync('amo-dist/'+file,'utf8')))throw Error(file)
 }
+
 
 

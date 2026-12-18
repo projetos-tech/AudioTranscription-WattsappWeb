@@ -18,3 +18,5 @@ The build uses the unmodified browser distribution of @xenova/transformers 2.17.
 Load amo-dist/manifest.json temporarily in Firefox 140+. Click the toolbar icon and pick a short Portuguese audio file, then click Transcrever. No login required. For the WhatsApp Web integration, sign into web.whatsapp.com, reload, play a voice note and open the message menu. Transcrever áudio appears below Baixar. The MAIN world script observes playback on detached audio players to associate a local blob URL with the selected message. Play starts local transcription by default. Disable it via the toolbar page. The menu can start and pause playback, which may mark the note as heard. Results remain inline until reload. Only the auto preference uses local extension storage. Audio is never sent to a server. Fallback file selection is available if a URL cannot be read.
 
 
+
+Whisper Small weights are SHA-256 verified before packaging. Each ONNX file is bundled as numbered parts of up to 32 MiB. The worker reads them in order via fragments.js and weights.js from extension URLs only.
