@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as folder:
     <div data-id="4"><span data-icon="document"></span><button id="doc">Menu</button></div>
     <div data-id="5"><span data-icon="audio-play"></span><button id="missing">Menu</button></div>
     <div data-id="6"><blockquote><audio></audio></blockquote><button id="quote">Menu</button></div>
-    <div data-id="7"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="external">Menu</button></div>
+    <div data-id="7"><section style="margin-left:62px;width:336px;height:66px;background:#252525"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button></section><button id="external">Menu</button></div>
     <div data-id="8"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="detached">Menu</button></div>
     <script>
     window.player=null
@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory() as folder:
             return row.find_element(By.CSS_SELECTOR,'[data-vn-inline]').shadow_root.find_element(By.CSS_SELECTOR,selector)
         for name in ['missing','external','detached','voice']:
             if name=='external':
-                find('#external').find_element(By.XPATH,'../button[1]').click()
+                find('#external').find_element(By.XPATH,'../section/button').click()
                 wait.until(lambda d:d.title=='playing0')
                 wait.until(lambda d:panel(name,'footer').is_displayed())
                 assert not driver.execute_script('return window.player.paused')
@@ -94,6 +94,13 @@ with tempfile.TemporaryDirectory() as folder:
                 wait.until(lambda d:d.title=='playing1')
                 assert driver.execute_script('return window.player.paused')
             WebDriverWait(driver,180).until(lambda d:panel(name,'#copy').is_displayed())
+            if name=='external':
+                frame=find('[data-id="7"] section')
+                note=find('[data-id="7"] [data-vn-inline]')
+                for width in [336,257]:
+                    driver.execute_script("arguments[0].style.width=arguments[1]+'px'",frame,width)
+                    wait.until(lambda d:abs(note.rect['x']-frame.rect['x'])<1 and abs(note.rect['width']-width)<1)
+                    assert note.rect['y'] >= frame.rect['y']+frame.rect['height']
             text=panel(name,'p').text
             print('VoiceNote result',name,text[:300],flush=True)
             assert 'dia' in text.lower()
@@ -105,4 +112,5 @@ with tempfile.TemporaryDirectory() as folder:
     finally:
         driver.quit()
         server.shutdown()
+
 

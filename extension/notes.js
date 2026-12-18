@@ -212,23 +212,89 @@
     }catch(e){fail(id,e.message||'Reproduza o áudio e tente novamente.')}
   }
 
+  // Measure the visible player, excluding the chat gutter, avatar and reaction bar.
+  function frameFor(row){
+    const anchor=own(row,audioIcon+',audio').find(el=>el.getClientRects().length)||playButton(row)
+    let candidate
+    for(let node=anchor;node&&node!==row;node=node.parentElement){
+      const box=node.getBoundingClientRect()
+      if(box.width<150||box.height<32)continue
+      const css=getComputedStyle(node)
+      if(css.backgroundColor!=='rgba(0, 0, 0, 0)'&&css.backgroundColor!=='transparent')return node
+      if(node.matches('.copyable-text,[data-testid="msg-container"],[data-testid="audio-message"],[data-testid="ptt-message"]'))candidate=node
+      else if(!candidate&&box.width<=420)candidate=node
+    }
+    return candidate||row
+  }
+  const layouts=new WeakMap()
+  const resize=new ResizeObserver(entries=>{
+    for(const {target} of entries)layouts.get(target)?.()
+  })
+  function attach(row,host,id){
+    const frame=frameFor(row)
+    const sent=row.closest('.message-out')||row.querySelector('.message-out')||id.startsWith('true_')
+    const css=getComputedStyle(frame)
+    // A normal block or vertical flex bubble can grow with the transcript.
+    // Fixed-height players and horizontal controls must keep their original layout.
+    const inside=frame!==row&&frame.matches('.copyable-text,[data-testid="msg-container"]')&&
+      (css.display==='block'||(css.display==='flex'&&css.flexDirection==='column'))&&
+      css.overflowY==='visible'&&css.maxHeight==='none'&&!frame.style.height
+    if(inside){
+      host.style.cssText='width:0;min-width:100%;align-self:stretch'
+      frame.append(host)
+      return ()=>{}
+    }
+    let parent=frame
+    while(parent!==row){
+      const style=getComputedStyle(parent.parentElement)
+      if(style.display==='block'||(style.display==='flex'&&style.flexDirection==='column'))break
+      parent=parent.parentElement
+    }
+    if(parent===row)row.append(host)
+    else parent.after(host)
+    host.style.cssText='margin:0;align-self:flex-start;position:relative;border-radius:0 0 8px 8px'
+    let offset=0
+    function align(){
+      if(!host.isConnected||!frame.isConnected)return
+      const box=frame.getBoundingClientRect()
+      const width=frame===row?Math.min(340,box.width):box.width
+      host.style.width=width+'px'
+      const left=frame===row&&sent?box.right-width:box.left
+      offset+=left-host.getBoundingClientRect().left
+      host.style.left=offset+'px'
+      const bg=getComputedStyle(frame).backgroundColor
+      host.style.backgroundColor=bg==='rgba(0, 0, 0, 0)'?
+        (sent?'var(--outgoing-background,inherit)':'var(--incoming-background,inherit)'):bg
+    }
+    for(const el of new Set([frame,row,host])){
+      layouts.set(el,align)
+      resize.observe(el)
+    }
+    align()
+    return ()=>{
+      for(const el of [frame,row,host]){
+        if(layouts.get(el)===align){resize.unobserve(el);layouts.delete(el)}
+      }
+    }
+  }
   function render(row,job){
     const id=row.dataset.id
     const prev=views.get(row)
     let host=prev?.host
     if(!host?.isConnected||prev.id!==id){
+      prev?.dispose()
       host?.remove()
       host=document.createElement('div')
       host.dataset.vnInline=''
       const root=host.attachShadow({mode:'closed'})
       root.innerHTML=`<style>
-        :host{display:block;clear:both;box-sizing:border-box;flex:1 0 100%;min-width:0;
-          max-width:min(340px,70vw);color:inherit;font:inherit;cursor:auto}
+        :host{display:block;clear:both;box-sizing:border-box;flex:none;min-width:0;
+          max-width:none;color:inherit;font:inherit;cursor:auto}
         article{border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);
           padding:7px 10px 5px;margin-top:5px;text-align:start}
         p{font-size:14px;line-height:1.45;margin:0 0 4px;white-space:pre-wrap;
           overflow-wrap:anywhere;user-select:text;cursor:text}
-        footer{display:flex;gap:6px;align-items:center;font:12px/1.4 system-ui}
+        footer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px/1.4 system-ui}
         span{opacity:.72;margin-inline-end:auto}
         button{color:inherit;background:none;border:none;font:inherit;padding:4px;cursor:pointer;border-radius:6px}
         button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
@@ -255,15 +321,8 @@
         e.target.value=''
         if(file&&valid({row,id}))start({row,id},null,file)
       }
-      const anchor=own(row,audioIcon+',audio')[0]||playButton(row)
-      const bubble=anchor?.closest('.copyable-text,[data-testid="msg-container"]')
-      const parent=bubble&&row.contains(bubble)?bubble:row
-      const sent=row.matches('.message-out')||row.closest('.message-out')||row.querySelector('.message-out')||id.startsWith('true_')
-      host.style.backgroundColor=sent?'var(--outgoing-background,inherit)':'var(--incoming-background,inherit)'
-      host.style.borderRadius='0 0 8px 8px'
-      if(sent)host.style.marginInlineStart='auto'
-      parent.append(host)
-      views.set(row,{id,host,q})
+      const dispose=attach(row,host,id)
+      views.set(row,{id,host,q,dispose})
     }
     const {q}=views.get(row)
     q('p').textContent=job.text||job.error||''
@@ -280,7 +339,7 @@
     for(const record of records){
       if(record.type!=='attributes')continue
       const row=record.target,view=views.get(row)
-      if(view&&view.id!==row.dataset.id){view.host.remove();views.delete(row)}
+      if(view&&view.id!==row.dataset.id){view.dispose();view.host.remove();views.delete(row)}
     }
     if(paintFrame)return
     paintFrame=requestAnimationFrame(()=>{
@@ -289,6 +348,7 @@
         const view=views.get(row),job=jobs.get(row.dataset.id)
         if(!view&&!job)continue
         if(!job||!isAudio(row)||view?.id!==row.dataset.id){
+          view?.dispose()
           view?.host.remove()
           views.delete(row)
         }
@@ -297,4 +357,5 @@
     })
   }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-id']})
 })()
+
 

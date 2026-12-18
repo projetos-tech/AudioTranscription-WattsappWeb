@@ -8,7 +8,7 @@ async function run(){
  const page=await ctx.newPage()
  page.on('pageerror',e=>console.log(e.message))
  page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
- await ctx.route('https://web.whatsapp.com/**',route=>route.fulfill({contentType:'text/html',body:'<body><div data-id="a"><button>Voz</button><audio></audio></div><div data-id="c"><button id="play" aria-label="Reproduzir áudio"><i data-icon="audio-play">Play</i></button></div><div data-id="d"><button id="start"><i data-icon="audio-play">Ouvir</i></button><button id="menu">Menu</button></div><div data-id="b"><button>Texto</button></div><div role="menu"><button role="menuitem">Baixar</button></div></body>'}))
+ await ctx.route('https://web.whatsapp.com/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<body><div data-id="a"><button>Voz</button><audio></audio></div><div data-id="c"><section style="margin-left:62px;background:#252525;width:336px;height:66px"><button id="play" aria-label="Reproduzir áudio"><i data-icon="audio-play">Play</i></button></section><aside>👍</aside></div><div data-id="d" class="message-out"><section class="copyable-text" style="width:290px;background:#095443;margin-left:auto;min-height:50px"><button id="start"><i data-icon="audio-play">Ouvir</i></button><button id="menu">Menu</button></section></div><div data-id="b"><button>Texto</button></div><div role="menu"><button role="menuitem">Baixar</button></div></body>'}))
  await page.goto('https://web.whatsapp.com/')
  await page.evaluate(b=>document.querySelector('audio').src=URL.createObjectURL(new Blob([Uint8Array.fromBase64(b)],{type:'audio/wav'})),require('fs').readFileSync(audio).toString('base64'))
  await page.getByText('Texto').click()
@@ -37,12 +37,24 @@ async function run(){
  const tree=await session.send('Accessibility.getFullAXTree')
  return tree.nodes.filter(n=>n.role.value==='StaticText').map(n=>n.name.value).join(' ')
  }
- for(let i=0;i<90;i++){
+ for(let i=0;i<240;i++){
  await new Promise(r=>setTimeout(r,1000))
  const s=await status()
  if((s.match(/Copiar/g)||[]).length===3){console.log(s);break}
  }
  assert.equal(((await status()).match(/Copiar/g)||[]).length,3)
+ for(const width of [336,257]){
+   await page.evaluate(w=>document.querySelector('[data-id=c] section').style.width=w+'px',width)
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+   for(const id of ['c','d']){
+     const row=page.locator('[data-id='+id+']')
+     const frame=await row.locator('section').boundingBox()
+     const note=await row.locator('[data-vn-inline]').boundingBox()
+     console.log('Alignment',id,frame.x,frame.width,note.x,note.width)
+     assert(Math.abs(frame.x-note.x)<1&&Math.abs(frame.width-note.width)<1)
+     if(id==='c')assert(note.y>=frame.y+frame.height)
+   }
+ }
  await page.evaluate(()=>document.querySelector('[data-id=c]').dataset.id='recycled')
  await page.waitForSelector('[data-id=recycled] [data-vn-inline]',{state:'detached'})
  await page.evaluate(()=>document.querySelector('[data-id=recycled]').dataset.id='c')
@@ -74,12 +86,14 @@ async function run(){
  }
  await page.locator('input[type=file]').setInputFiles(audio)
  await page.click('#go')
- await page.waitForSelector('#go:enabled',{timeout:90000})
+ await page.waitForSelector('#go:enabled',{timeout:180000})
  console.log(await page.innerText('output'))
  assert(await page.isVisible('#copy'))
  }finally{await ctx.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})
+
+
 
 
 

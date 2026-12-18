@@ -1,8 +1,8 @@
 # VoiceNote · Transcrição local em português
 
-## Prévia 0.5.0 para computador
+## Prévia 0.5.1 para computador
 
-[Firefox 140+ · ZIP temporário](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.0/VoiceNote-Firefox-0.5.0.zip) · [Chrome 140+ · ZIP](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.0/VoiceNote-Chrome-0.5.0.zip) · [Arquivos e SHA-256](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.5.0)
+[Firefox 140+ · ZIP temporário](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.1/VoiceNote-Firefox-0.5.1.zip) · [Chrome 140+ · ZIP](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/download/v0.5.1/VoiceNote-Chrome-0.5.1.zip) · [Arquivos e SHA-256](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.5.1)
 
 > **Reprodução e confirmação de escuta.** Ao dar Play em uma mensagem de voz, você também inicia a transcrição local. A opção **Transcrever áudio** abaixo de **Baixar** pode iniciar a reprodução para acessar o arquivo e tentar pausá-la logo depois. Um trecho pode ser audível e o WhatsApp pode marcar a mensagem como ouvida, mesmo que você só queira ler o texto. Use o recurso se aceitar esse comportamento.
 
@@ -13,7 +13,7 @@
 
 Os trabalhos são enfileirados por aba. Depois que o áudio é obtido, a transcrição pode terminar mesmo ao trocar de conversa. O resultado é reaproveitado pelo identificador da mensagem enquanto a aba está aberta. Recarregar ou fechar a aba limpa o histórico em memória. Apenas a preferência de transcrição automática é salva. Evite compartilhar a tela enquanto o texto estiver visível.
 
-Whisper Base incluído, limite de 24 MB e 10 minutos. Revise nomes e números. A estrutura do WhatsApp Web pode variar. A extensão ignora vídeos, citações isoladas e mensagens de visualização única identificadas. Sem envio de áudios para servidores pelo VoiceNote, sem cadastro e sem chave.
+Whisper Small incluído (ZIP de aproximadamente 166 MB). O Small usa mais memória e pode demorar mais do que o Base da [versão 0.5.0](https://github.com/projetos-tech/AudioTranscription-WattsappWeb/releases/tag/v0.5.0). Limite de 24 MB e 10 minutos. Revise nomes e números. A estrutura do WhatsApp Web pode variar. A extensão ignora vídeos, citações isoladas e mensagens de visualização única identificadas. Sem envio de áudios para servidores pelo VoiceNote, sem cadastro e sem chave.
 
 [Compilar Firefox](amo/README.md) · [Compilar Chrome](chrome/README.md) · [Privacidade Firefox](amo/PRIVACY.md) · [Privacidade Chrome](chrome/PRIVACY.md)
 
@@ -26,3 +26,4 @@ Whisper Base incluído, limite de 24 MB e 10 minutos. Revise nomes e números. A
 Projeto gratuito e de código aberto sob licença MIT. Veja LICENSE e THIRD_PARTY.md. Sem afiliação com WhatsApp ou Meta.
 
 [Documentação das versões anteriores e do servidor opcional](LEGACY.md)
+
