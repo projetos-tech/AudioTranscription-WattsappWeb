@@ -34,13 +34,13 @@ jobs:
           npm install --prefix chrome --no-save --ignore-scripts sharp@0.34.5 playwright@1.56.1
           node chrome/build.cjs
           for folder in amo-dist chrome-dist; do
-            node -e "if(require('./$folder/manifest.json').version!=='0.5.2')process.exit(1)"
+            node -e "if(require('./$folder/manifest.json').version!=='0.5.3')process.exit(1)"
             for f in "$folder"/*.js; do node --check "$f"; done
           done
-          (cd amo-dist && zip -qr ../VoiceNote-Firefox-0.5.2.zip .)
-          (cd chrome-dist && zip -qr ../VoiceNote-Chrome-0.5.2.zip .)
+          (cd amo-dist && zip -qr ../VoiceNote-Firefox-0.5.3.zip .)
+          (cd chrome-dist && zip -qr ../VoiceNote-Chrome-0.5.3.zip .)
           for f in VoiceNote-*.zip; do unzip -tq "$f"; done
-          test "$(stat -c%s VoiceNote-Firefox-0.5.2.zip)" -lt 200000000
+          test "$(stat -c%s VoiceNote-Firefox-0.5.3.zip)" -lt 200000000
           sha256sum VoiceNote-*.zip > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -50,7 +50,7 @@ jobs:
             SHA256SUMS.txt
   release:
     needs: validate
-    if: github.repository == 'projetos-tech/AudioTranscription-WattsappWeb' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[preview-052]')
+    if: github.repository == 'projetos-tech/AudioTranscription-WattsappWeb' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[preview-053]')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -62,4 +62,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create v0.5.2 VoiceNote-*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.5.2 · Firefox e Chrome' --notes 'Whisper Small incluído e transcrição dentro do balão de áudio. Transcrição local ao dar Play ou escolher Transcrever áudio. O menu pode iniciar a reprodução e marcar a nota como ouvida. O texto permanece na aba até recarregar. Desative o modo automático pelo ícone da extensão. Firefox 140+ para testes temporários via about:debugging. Chrome 140+ por pasta extraída em chrome://extensions. Recarregue o WhatsApp Web após instalar. Veja as instruções no README.'
+          gh release create v0.5.3 VoiceNote-*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.5.3 · Firefox e Chrome' --notes 'Ícones para copiar e recolher junto à marca VoiceNote, com espaço reservado para o horário. Whisper Small incluído. Transcrição local ao dar Play ou escolher Transcrever áudio. O menu pode iniciar a reprodução e marcar a nota como ouvida. O texto permanece na aba até recarregar. Desative o modo automático pelo ícone da extensão. Firefox 140+ para testes temporários via about:debugging. Chrome 140+ por pasta extraída em chrome://extensions. Recarregue o WhatsApp Web após instalar. Veja as instruções no README.'

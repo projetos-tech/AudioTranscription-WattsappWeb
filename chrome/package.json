@@ -1,5 +1,5 @@
 {
-  "name":"voicenote-chrome","private":true,"version":"0.5.2",
+  "name":"voicenote-chrome","private":true,"version":"0.5.3",
   "scripts":{"build":"node build.cjs","test":"node test.cjs"},
   "devDependencies":{"sharp":"^0.34.3","playwright":"^1.55.0"}
 }

@@ -1,4 +1,4 @@
-# VoiceNote 0.5.2 · Firefox desktop
+# VoiceNote 0.5.3 · Firefox desktop
 
 Free and open source under MIT. No account, subscription, analytics, cloud API or external model fetch at runtime. Third-party licenses are included in vendor.
 
@@ -7,7 +7,7 @@ Free and open source under MIT. No account, subscription, analytics, cloud API o
 On Ubuntu 24.04 with Node 22+, curl, tar, zip and internet access, start in a fresh source tree. Run from the project root:
 
     node amo/build.mjs
-    (cd amo-dist && zip -qr ../VoiceNote-0.5.2.zip .)
+    (cd amo-dist && zip -qr ../VoiceNote-0.5.3.zip .)
 
 The first command verifies downloads against checksums.json. The second creates the upload ZIP with manifest.json at its root. No npm dependencies are installed for the build. Ignore the standalone distribution in extension/vendor. Only amo-dist is shipped.
 

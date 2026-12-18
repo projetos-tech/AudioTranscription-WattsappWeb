@@ -10,7 +10,7 @@ const put=(name,data)=>writeFileSync('amo-dist/'+name,data.trimEnd()+'\n')
 const m=JSON.parse(read('manifest.json'))
 m.name='VoiceNote – Transcrição de áudio'
 m.description='Transcreva áudios do WhatsApp Web em português com o Whisper Small no próprio dispositivo. Gratuito e de código aberto.'
-m.version='0.5.2'
+m.version='0.5.3'
 m.icons={48:'icon.svg',96:'icon.svg'}
 m.browser_action.default_icon='icon.svg'
 m.permissions=['storage']

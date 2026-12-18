@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as folder:
     <div data-id="4"><span data-icon="document"></span><button id="doc">Menu</button></div>
     <div data-id="5"><span data-icon="audio-play"></span><button id="missing">Menu</button></div>
     <div data-id="6"><blockquote><audio></audio></blockquote><button id="quote">Menu</button></div>
-    <div data-id="7"><section style="margin-left:62px;width:336px;height:66px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;background:#252525"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button></section><button id="external">Menu</button></div>
+    <div data-id="7"><section style="margin-left:62px;width:336px;height:66px;box-sizing:border-box;display:flex;align-items:center;overflow:hidden;background:#252525;position:relative"><time style="position:absolute;bottom:7px;right:84px">16:48</time><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button></section><button id="external">Menu</button></div>
     <div data-id="8"><button aria-label="Reproduzir mensagem de voz" class="play"><span data-icon="audio-play">Play</span></button><button id="detached">Menu</button></div>
     <script>
     window.player=null
@@ -103,12 +103,20 @@ with tempfile.TemporaryDirectory() as folder:
                     assert note.find_element(By.XPATH,'..')==frame
                     assert note.rect['y'] >= frame.rect['y']+65
                     assert note.rect['y']+note.rect['height'] <= frame.rect['y']+frame.rect['height']+1
+                    stamp=find('[data-id="7"] time').rect
+                    for control in ['#copy','#fold']:
+                        icon=panel(name,control)
+                        assert not icon.text and icon.find_element(By.CSS_SELECTOR,'svg').is_displayed()
+                        rect=icon.rect
+                        assert rect['x']+rect['width']<=stamp['x'] or rect['y']+rect['height']<=stamp['y']
                 expanded=frame.rect['height']
             text=panel(name,'p').text
             print('VoiceNote result',name,text[:300],flush=True)
             assert 'dia' in text.lower()
             panel(name,'#fold').click()
             assert not panel(name,'p').is_displayed()
+            assert panel(name,'#fold').get_attribute('aria-expanded')=='false'
+            assert panel(name,'#fold').get_attribute('title')=='Mostrar transcrição'
             if name=='external': wait.until(lambda d:frame.rect['height']<expanded)
             panel(name,'#fold').click()
             assert panel(name,'p').text==text

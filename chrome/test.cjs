@@ -35,7 +35,7 @@ async function run(){
  const session=await ctx.newCDPSession(page)
  async function status(){
  const tree=await session.send('Accessibility.getFullAXTree')
- return tree.nodes.filter(n=>n.role.value==='StaticText').map(n=>n.name.value).join(' ')
+ return tree.nodes.filter(n=>n.role.value==='button').map(n=>n.name.value).join(' ')
  }
  for(let i=0;i<240;i++){
  await new Promise(r=>setTimeout(r,1000))

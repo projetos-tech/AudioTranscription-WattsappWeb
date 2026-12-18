@@ -288,13 +288,29 @@
           padding:7px 10px 8px;margin:0 7px;text-align:start}
         p{font-size:14px;line-height:1.45;margin:0 0 4px;white-space:pre-wrap;
           overflow-wrap:anywhere;user-select:text;cursor:text}
-        footer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:12px/1.4 system-ui}
-        span{opacity:.72;margin-inline-end:auto}
+        article{container-type:inline-size}
+        footer{display:flex;align-items:center;flex-wrap:wrap;gap:2px;font:12px/1.4 system-ui;
+          padding-inline-end:116px}
+        span{opacity:.7;margin-inline-end:6px}
         button{color:inherit;background:none;border:none;font:inherit;padding:4px;cursor:pointer;border-radius:6px}
-        button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
-        [hidden]{display:none}
-      </style><article><p dir="auto"></p><footer><span role="status"></span>
-      <button id="copy">Copiar</button><button id="fold"></button>
+        .tool{display:grid;place-items:center;flex:0 0 30px;height:30px;padding:0;border-radius:50%;opacity:.78}
+        svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+        button:hover,button:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
+        button:focus-visible{outline:2px solid currentColor}
+        #fold[aria-expanded="false"] svg{transform:rotate(180deg)}
+        #copy[data-state="done"]{color:var(--icon-ack,#53bdeb);opacity:1}
+        #copy:not([data-state="done"]) .tick,#copy[data-state="done"] .pages,[hidden]{display:none}
+        @container (max-width:270px){footer{padding-inline-end:0;padding-bottom:18px}}
+      </style><article><p id="transcript" dir="auto"></p><footer><span role="status"></span>
+      <button type="button" class="tool" id="copy" aria-label="Copiar" title="Copiar transcrição">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g class="pages"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></g>
+          <path class="tick" d="m4 12 5 5L20 6"/>
+        </svg>
+      </button>
+      <button type="button" class="tool" id="fold" aria-controls="transcript">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7" stroke-width="2.3"/></svg>
+      </button>
       <button id="retry">Tentar novamente</button><button id="pick">Arquivo</button>
       <input type="file" hidden accept="audio/*,.ogg,.opus"></footer></article>`
       const q=s=>root.querySelector(s)
@@ -303,10 +319,25 @@
         const j=jobs.get(id)
         if(j&&row.dataset.id===id){j.fold=!j.fold;render(row,j)}
       }
-      q('#copy').onclick=async()=>{
-        try{await navigator.clipboard.writeText(jobs.get(id).text);q('#copy').textContent='Copiado'}
-        catch{q('#copy').textContent='Selecione o texto'}
-        setTimeout(()=>q('#copy').textContent='Copiar',1800)
+      const copy=q('#copy')
+      let feedback
+      copy.onclick=async()=>{
+        clearTimeout(feedback)
+        try{
+          await navigator.clipboard.writeText(jobs.get(id).text)
+          copy.dataset.state='done'
+          copy.title='Copiado'
+          copy.setAttribute('aria-label','Copiado')
+        }catch{
+          copy.dataset.state='error'
+          q('span').textContent='Selecione o texto'
+        }
+        feedback=setTimeout(()=>{
+          delete copy.dataset.state
+          copy.title='Copiar transcrição'
+          copy.setAttribute('aria-label','Copiar')
+          q('span').textContent='≋ VoiceNote'
+        },1800)
       }
       q('#retry').onclick=()=>request({row,id})
       q('#pick').onclick=()=>q('input').click()
@@ -324,7 +355,10 @@
     q('span').textContent=job.status||'≋ VoiceNote'
     q('#copy').hidden=!job.text||!!job.fold
     q('#fold').hidden=!job.text
-    q('#fold').textContent=job.fold?'Mostrar transcrição':'Recolher'
+    const fold=q('#fold')
+    fold.title=job.fold?'Mostrar transcrição':'Recolher'
+    fold.setAttribute('aria-label',fold.title)
+    fold.setAttribute('aria-expanded',String(!job.fold))
     q('#retry').hidden=q('#pick').hidden=!job.error
     views.get(row).fit()
   }
