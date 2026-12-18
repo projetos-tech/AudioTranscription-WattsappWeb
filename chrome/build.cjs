@@ -4,7 +4,7 @@ process.chdir(path.resolve(__dirname,'..'))
 async function build(){
   const dir=fs.mkdtempSync(path.resolve('build-'))
   for(const file of ['extension','amo','build.mjs','checksums.json','LICENSE','THIRD_PARTY.md'])
-    fs.cpSync(file,path.join(dir,file),{recursive:true})
+    fs.cpSync(file,path.join(dir,file),{recursive:true,filter:p=>path.basename(p)!=="vendor"})
   execFileSync(process.execPath,[path.join(dir,'amo/build.mjs'),path.resolve(process.argv[2]||'.cache/whisper-base')],{stdio:'inherit'})
   const out=path.join(dir,'amo-dist')
   const icons={}
@@ -22,7 +22,7 @@ async function build(){
     manifest_version:3,name:original.name,version:original.version,minimum_chrome_version:'140',
     description:'Transcreva áudios do WhatsApp Web em português com Whisper Base. Processamento local, gratuito e de código aberto.',
     icons,action:{default_icon:icons,default_title:'VoiceNote · Abrir áudio'},
-    permissions:['offscreen'],background:{service_worker:'background.js'},content_scripts:scripts,
+    permissions:['offscreen','storage'],background:{service_worker:'background.js'},content_scripts:scripts,
     content_security_policy:{extension_pages:"script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; worker-src 'self'; connect-src 'self'"}
   },null,2))
   write('engine.js',read('engine.js').replaceAll('browser.runtime','chrome.runtime').replaceAll('Firefox','Chrome'))
@@ -33,3 +33,6 @@ async function build(){
   fs.rmSync(dir,{recursive:true})
 }
 build().catch(e=>{console.error(e);process.exitCode=1})
+
+
+

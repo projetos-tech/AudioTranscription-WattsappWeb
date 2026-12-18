@@ -3,7 +3,7 @@
   "name": "VoiceNote · Pré-alfa",
   "version": "0.4.1",
   "permissions": [
-    "http://127.0.0.1/*"
+    "storage", "http://127.0.0.1/*"
   ],
   "background": {
     "scripts": [
@@ -42,3 +42,4 @@
   },
   "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; worker-src 'self'; connect-src 'self' http://127.0.0.1:48372"
 }
+

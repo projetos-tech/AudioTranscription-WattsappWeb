@@ -10,10 +10,10 @@ const put=(name,data)=>writeFileSync('amo-dist/'+name,data.trimEnd()+'\n')
 const m=JSON.parse(read('manifest.json'))
 m.name='VoiceNote – Transcrição de áudio'
 m.description='Transcreva áudios do WhatsApp Web em português com o Whisper Base no próprio dispositivo. Gratuito e de código aberto.'
-m.version='0.4.2'
+m.version='0.5.0'
 m.icons={48:'icon.svg',96:'icon.svg'}
 m.browser_action.default_icon='icon.svg'
-delete m.permissions
+m.permissions=['storage']
 m.browser_specific_settings.gecko={id:'voicenote@local.invalid',strict_min_version:'140.0',data_collection_permissions:{required:['none']}}
 m.content_security_policy="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; worker-src 'self'; connect-src 'self'"
 put('manifest.json',JSON.stringify(m,null,2))
@@ -24,15 +24,12 @@ put('player.js',read('player.js'))
 put('background.js',read('background.js').replace("msg.model==='small'?'small':'base'","'base'"))
 put('engine.js',read('engine.js').replace(/^[\s\S]*?let currentModel/,'let currentModel').replace(/^.*portableWorker.*$/m,''))
 put('file.html',read('file.html').replace('0.4.1',m.version)
+  .replace('<footer>', '<label><input id="auto" type="checkbox" style="display:inline;width:auto" checked> Transcrever ao dar Play no WhatsApp Web</label><p>Transcrever áudio pode iniciar a reprodução e marcar a mensagem como ouvida. O texto fica na aba até recarregar.</p><footer>')
   .replace(/<label>Onde[\s\S]*?<\/p>/,'<p>Whisper Base · O áudio fica neste dispositivo. Limite de 10 minutos por arquivo.</p>')
   .replace(/ <button id="retry".*?<\/button>/,''))
 put('worker.js',read('worker.js').replace('Experimente o outro modelo.','Tente um trecho mais curto.'))
-put('notes.js',read('notes.js')
-  .replace(/<select aria-label="Modelo">.*?<\/select>/,'<small>Whisper Base</small>')
-  .replace(",model=q('select')",'')
-  .replaceAll('model.disabled=','')
-  .replace("'Transcrevendo com Whisper '+model.selectedOptions[0].text+'…'","'Transcrevendo com Whisper Base…'")
-  .replace('model:model.value,',''))
+put('notes.js',read('notes.js'))
 for(const file of ['file.html','notes.js','engine.js','manifest.json','manual.js','background.js']){
   if(/Groq|127\.0\.0\.1|portableWorker|model\.selectedOptions|model\.value|value="small"/i.test(readFileSync('amo-dist/'+file,'utf8')))throw Error(file)
 }
+

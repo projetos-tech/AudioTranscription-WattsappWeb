@@ -1,8 +1,7 @@
 # Privacidade do VoiceNote para a Chrome Web Store
 
-Esta edição gratuita processa gravações em português no navegador com o Whisper Base incluído. O VoiceNote não transmite áudio, mensagens, identificadores ou transcrições a servidores, não usa rastreadores e não mantém histórico.
+Na prévia 0.5.0, dar Play em uma mensagem de voz inicia por padrão o reconhecimento em português com o Whisper Base no próprio computador. Desative a opção no ícone do VoiceNote para usar somente o menu. A opção Transcrever áudio pode iniciar a reprodução e marcar a mensagem como ouvida. Um trecho pode ser audível.
 
-No WhatsApp Web, a extensão observa a reprodução e associa uma referência local ao áudio da mensagem. A referência expira para uso depois de cinco minutos. A leitura do arquivo para transcrição começa quando você escolhe Transcrever áudio. O texto aparece no painel da conversa ou na aba da extensão. Ao clicar em Copiar, o texto vai para a área de transferência do sistema.
+A extensão associa a gravação à mensagem local e exibe a transcrição na conversa. Áudios em processamento, identificadores e textos ficam em memória. Os resultados podem reaparecer ao voltar à conversa na mesma aba. Recarregue ou feche a aba para limpar os resultados. A preferência de transcrição automática é salva no armazenamento local da extensão. Copiar envia o texto à área de transferência.
 
-A extensão não é afiliada ao WhatsApp. A política descreve a edição 0.4.2 da loja, sem integrações de nuvem.
-
+O VoiceNote não transmite gravações ou transcrições para servidores e não utiliza rastreadores. A extensão não é afiliada ao WhatsApp.

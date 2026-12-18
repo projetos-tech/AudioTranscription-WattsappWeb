@@ -71,32 +71,37 @@ with tempfile.TemporaryDirectory() as folder:
             find('#'+name).click()
             time.sleep(.25)
             assert find('ul').text.splitlines()==['Baixar','Apagar'], name
-        for name in ['missing','external','missing','detached','voice']:
-            if name in ['external','detached']:
-                find('#'+name).find_element(By.XPATH,'../button[1]').click()
-                wait.until(lambda d:d.title==('playing0' if name=='external' else 'playing1'))
-                time.sleep(.25)
-            find('#'+name).click()
-            action=wait.until(lambda d:find('[data-voicenote]'))
-            assert find('ul').text.splitlines()==['Baixar','Transcrever áudio','Apagar']
-            assert action.find_element(By.CSS_SELECTOR,'svg').is_displayed()
-            action.click()
-            host=wait.until(lambda d:find('[data-vn-popup]'))
-            def popup(selector):
-                return host.shadow_root.find_element(By.CSS_SELECTOR,selector)
+        def panel(name, selector):
+            row=find('#'+name).find_element(By.XPATH,'..')
+            return row.find_element(By.CSS_SELECTOR,'[data-vn-inline]').shadow_root.find_element(By.CSS_SELECTOR,selector)
+        for name in ['missing','external','detached','voice']:
+            if name=='external':
+                find('#external').find_element(By.XPATH,'../button[1]').click()
+                wait.until(lambda d:d.title=='playing0')
+                wait.until(lambda d:panel(name,'footer').is_displayed())
+                assert not driver.execute_script('return player.paused')
+                driver.execute_script('player.pause()')
+            else:
+                find('#'+name).click()
+                action=wait.until(lambda d:find('[data-voicenote]'))
+                assert find('ul').text.splitlines()==['Baixar','Transcrever áudio','Apagar']
+                assert action.find_element(By.CSS_SELECTOR,'svg').is_displayed()
+                action.click()
             if name=='missing':
-                assert wait.until(lambda d:popup('#pick').is_displayed())
-                popup('#close').click()
-                wait.until(lambda d:not d.find_elements(By.CSS_SELECTOR,'[data-vn-popup]'))
+                assert wait.until(lambda d:panel(name,'#pick').is_displayed())
                 continue
-            WebDriverWait(driver,240).until(lambda d:popup('select').is_enabled())
-            text=popup('p').text
+            if name=='detached':
+                wait.until(lambda d:d.title=='playing1')
+                assert driver.execute_script('return player.paused')
+            WebDriverWait(driver,180).until(lambda d:panel(name,'#copy').is_displayed())
+            text=panel(name,'p').text
             print('VoiceNote result',name,text[:300],flush=True)
-            assert popup('#copy').is_displayed() and 'dia' in text.lower()
-            assert popup('audio').is_displayed()
-            popup('#close').click()
-            wait.until(lambda d:not d.find_elements(By.CSS_SELECTOR,'[data-vn-popup]'))
-        print('PASS audio, menu order, negative cases, fallback, popup, local Whisper, close')
+            assert 'dia' in text.lower()
+            panel(name,'#fold').click()
+            assert not panel(name,'p').is_displayed()
+            panel(name,'#fold').click()
+            assert panel(name,'p').text==text
+        print('PASS playback, menu order, negative cases, fallback, inline Whisper, collapse')
     finally:
         driver.quit()
         server.shutdown()

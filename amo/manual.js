@@ -26,3 +26,9 @@ copy.onclick=async()=>{
   try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Copiado'}
   catch{copy.textContent='Selecione o texto'}
 }
+
+const auto=document.querySelector('#auto')
+const settings=(globalThis.browser||chrome).storage.local
+auto.disabled=true
+settings.get({auto:true}).then(v=>{auto.checked=v.auto;auto.disabled=false})
+auto.onchange=()=>settings.set({auto:auto.checked})

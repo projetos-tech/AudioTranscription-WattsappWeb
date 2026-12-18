@@ -7,9 +7,9 @@
   let intent
   const isNote=row=>row && !row.querySelector('video,[data-icon*="view-once"]')
   const pausedButton=row=>row.querySelector(active)||[...row.querySelectorAll('[aria-label]')].some(el=>/^(pausar|pause)\b/i.test(el.ariaLabel||el.getAttribute('aria-label')))
-  function arm(row){
+  function arm(row,manual=false){
     if(!isNote(row))return
-    intent={row,id:row.dataset.id,until:performance.now()+10000}
+    intent={row,manual,id:row.dataset.id,until:performance.now()+10000}
   }
   document.addEventListener('click',e=>{
     if(!e.isTrusted)return
@@ -20,22 +20,31 @@
       /^(reproduzir|play|tocar|ouvir)\b/i.test(button.getAttribute('aria-label')||''))arm(row)
     else if(intent?.row!==row)intent=null
   },true)
+  document.addEventListener('vn-arm',e=>{
+    if(e.target instanceof HTMLElement && e.target.matches('[data-id]'))arm(e.target,true)
+  },true)
   function playing(el){
     if(!(el instanceof HTMLAudioElement))return
     const src=el.currentSrc||el.src
     if(!src.startsWith('blob:'+location.origin+'/'))return
     const row=el.closest('[data-id]')
     let t=intent
-    if(row&&isNote(row))t={row,id:row.dataset.id,until:Infinity}
+    if(row){
+      if(!isNote(row)||el.closest('blockquote,[data-testid*="quoted"],[data-testid*="reply-context"]'))return
+      if(t?.row!==row)t={row,id:row.dataset.id,until:Infinity}
+    }
     if(!t||!t.id||!t.row.isConnected||t.row.dataset.id!==t.id||performance.now()>t.until)return
     const save=()=>{
       if(!row && (intent!==t||!pausedButton(t.row)))return false
-      if(t.row.dataset.id!==t.id||el.paused||(el.currentSrc||el.src)!==src)return false
+      if(!t.row.isConnected||performance.now()>t.until||t.row.dataset.id!==t.id||el.paused||(el.currentSrc||el.src)!==src)return false
       byRow.set(t.row,{id:t.id,src,until:performance.now()+300000})
+      const pause=t.manual && intent===t
       if(intent===t)intent=null
+      t.row.dispatchEvent(new Event('vn-playing',{bubbles:true}))
+      if(pause && (el.currentSrc||el.src)===src)el.pause()
       return true
     }
-    if(!save())for(const ms of [100,400,1000])setTimeout(save,ms)
+    if(!save())for(const ms of [50,150,400,1000])setTimeout(save,ms)
   }
   document.addEventListener('playing',e=>playing(e.target),true)
   // Detached new Audio() instances never bubble playback events to document.
@@ -55,3 +64,5 @@
       row.dispatchEvent(new CustomEvent('vn-player-source',{detail:item.src}))
   },true)
 })()
+
+

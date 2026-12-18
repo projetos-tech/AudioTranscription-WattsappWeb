@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: node amo/build.mjs
       - name: Mozilla linter
         run: npx --yes web-ext@latest lint --source-dir amo-dist --output text
@@ -23,5 +26,39 @@ jobs:
           sudo apt-get install -y -qq espeak-ng ffmpeg
           espeak-ng -v pt-br -s 135 -w sample.wav "Bom dia, mundo. Hoje vamos fazer um teste em português do Brasil."
           ffmpeg -loglevel error -i sample.wav -c:a libopus sample.ogg
-          sed -e "s/copytree('extension'/copytree('amo-dist'/" -e "s/popup('select')/popup('#again')/" tests/menu.py > test-amo.py
+          sed -e "s/copytree('extension'/copytree('amo-dist'/" tests/menu.py > test-amo.py
           python3 -u test-amo.py
+
+      - name: Build both test packages
+        run: |
+          npm install --prefix chrome --no-save --ignore-scripts sharp@0.34.5 playwright@1.56.1
+          node chrome/build.cjs
+          for folder in amo-dist chrome-dist; do
+            node -e "if(require('./$folder/manifest.json').version!=='0.5.0')process.exit(1)"
+            for f in "$folder"/*.js; do node --check "$f"; done
+          done
+          (cd amo-dist && zip -qr ../VoiceNote-Firefox-0.5.0.zip .)
+          (cd chrome-dist && zip -qr ../VoiceNote-Chrome-0.5.0.zip .)
+          for f in VoiceNote-*.zip; do unzip -tq "$f"; done
+          sha256sum VoiceNote-*.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: |
+            VoiceNote-*.zip
+            SHA256SUMS.txt
+  release:
+    needs: validate
+    if: github.repository == 'projetos-tech/AudioTranscription-WattsappWeb' && github.ref == 'refs/heads/main' && github.event_name == 'push' && contains(github.event.head_commit.message, '[preview-050]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: previews
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.5.0 VoiceNote-*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'VoiceNote 0.5.0 · Firefox e Chrome' --notes 'Transcrição local ao dar Play ou escolher Transcrever áudio. O menu pode iniciar a reprodução e marcar a nota como ouvida. O texto permanece na aba até recarregar. Desative o modo automático pelo ícone da extensão. Firefox 140+ para testes temporários via about:debugging. Chrome 140+ por pasta extraída em chrome://extensions. Recarregue o WhatsApp Web após instalar. Veja as instruções no README.'

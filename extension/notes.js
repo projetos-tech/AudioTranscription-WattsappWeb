@@ -15,7 +15,7 @@
     svg.style.flex='none'
     return svg
   }
-  let target, inserted, closePopup, frame, expiry
+  let target, inserted, frame, expiry
   function own(row,selector){
     return [...row.querySelectorAll(selector)].filter(el=>el.closest(rowSelector)===row &&
       !el.closest('[data-testid*="quoted"],[data-testid*="reply-context"],blockquote'))
@@ -38,17 +38,20 @@
   }
   function remember(e){
     if(!e.isTrusted||inserted?.contains(e.target))return
-    if(e.target.closest('[role="menu"],[role="menuitem"],[data-vn-popup]'))return
+    if(e.target.closest('[role="menu"],[role="menuitem"],[data-vn-inline]'))return
     reset()
     const row=e.target.closest(rowSelector)
     if(!isAudio(row))return
+    if(e.type==='click'&&playButton(row)?.contains(e.target)){
+      armed={row,id:row.dataset.id,until:performance.now()+12000}
+    }
     target={row,id:row.dataset.id,trigger:e.target.closest('button,[role="button"]')}
     expiry=setTimeout(()=>{if(!inserted?.isConnected)reset()},3500)
     schedule()
   }
   for(const event of ['pointerdown','click','contextmenu'])document.addEventListener(event,remember,true)
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){reset();closePopup?.()}
+    if(e.key==='Escape'){reset()}
     if(['Enter',' ','ContextMenu'].includes(e.key))remember(e)
   },true)
   function schedule(){
@@ -63,7 +66,7 @@
         const item=label.closest('li')||label.closest('[role="menuitem"],[role="button"]')||label
         const menu=item.closest(menuSelector)||item.parentElement
         if(item.closest(rowSelector)&&item.closest(rowSelector)!==target.row)continue
-        if(!menu||menu.closest('nav,header')||item.closest('[data-vn-popup]'))continue
+        if(!menu||menu.closest('nav,header')||item.closest('[data-vn-inline]'))continue
         install(item,target)
         break
       }
@@ -108,7 +111,7 @@
       reset()
       document.body.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}))
       document.body.click()
-      show(t)
+      request(t)
     }
     item.after(inserted)
     if(action.getBoundingClientRect().bottom>innerHeight)action.scrollIntoView({block:'nearest'})
@@ -121,90 +124,177 @@
     finally{t.row.removeEventListener('vn-player-source',receive)}
     return source
   }
-  async function read(t){
-    if(!valid(t))throw Error('A mensagem mudou. Abra novamente o menu do áudio.')
-    const sources=own(t.row,'audio').map(a=>a.currentSrc||a.src||a.querySelector('source')?.src)
-    if(!sources.some(u=>u?.startsWith('blob:'+location.origin+'/')))sources.push(attachedSource(t))
-    const urls=[...new Set(sources.filter(u=>u?.startsWith('blob:'+location.origin+'/')))]
-    if(urls.length!==1)throw Error('Não consegui associar o arquivo a esta mensagem. Feche o painel, inicie a reprodução pelo botão da própria mensagem e abra Transcrever áudio outra vez. Se necessário, escolha o arquivo baixado.')
+
+  const api=globalThis.browser||chrome
+  let auto=true,armed,queue=Promise.resolve(),paintFrame
+  const jobs=new Map(),views=new WeakMap()
+  const preference=api.storage.local.get({auto:true}).then(v=>{auto=v.auto}).catch(()=>{})
+  api.storage.onChanged.addListener((changes,area)=>{
+    if(area==='local'&&changes.auto)auto=changes.auto.newValue!==false
+  })
+  function playButton(row){
+    const el=own(row,'[data-icon="audio-play"],[data-icon="ptt-play"],[data-testid="audio-play"],[data-icon="play"],[data-icon="play-filled"]')[0]
+    return el?.closest('button,[role="button"]')||el||
+      own(row,'[aria-label]').find(b=>/^(reproduzir|play|tocar|ouvir)\b/i.test(b.getAttribute('aria-label')))
+  }
+  function source(t){
+    const urls=own(t.row,'audio').map(a=>a.currentSrc||a.src||a.querySelector('source')?.src)
+    urls.push(attachedSource(t))
+    const local=[...new Set(urls.filter(u=>u?.startsWith('blob:'+location.origin+'/')))]
+    if(local.length===1)return local[0]
+  }
+  function request(t){
+    if(!valid(t))return
+    const old=jobs.get(t.id)
+    if(old&&!old.error){old.fold=false;render(t.row,old);return}
+    const url=source(t)
+    if(url)return start(t,url)
+    const btn=playButton(t.row)
+    if(!btn){
+      fail(t.id,'Reproduza a mensagem ou escolha o arquivo baixado.')
+      return
+    }
+    const waiting={status:'Acessando áudio…',waiting:true}
+    jobs.set(t.id,waiting)
+    render(t.row,waiting)
+    t.row.dispatchEvent(new Event('vn-arm',{bubbles:true}))
+    btn.click()
+    setTimeout(()=>{
+      if(jobs.get(t.id)===waiting)fail(t.id,'Reproduza a mensagem ou escolha o arquivo baixado.')
+    },11000)
+  }
+  document.addEventListener('vn-playing',e=>{
+    const row=e.target
+    if(!(row instanceof HTMLElement))return
+    const id=row.dataset.id,t={row,id}
+    if(!id||!valid(t))return
+    const manual=jobs.get(id)?.waiting
+    const trusted=armed?.row===row&&armed.id===id&&armed.until>performance.now()
+    if(!manual&&!trusted)return
+    if(trusted)armed=null
+    const url=source(t)
+    if(!url)return
+    if(manual)start(t,url)
+    else preference.then(()=>{if(auto&&valid(t))start(t,url)})
+  },true)
+  function update(id,job){
+    jobs.set(id,job)
+    for(const row of document.querySelectorAll(rowSelector)){
+      if(row.dataset.id===id&&isAudio(row))render(row,job)
+    }
+  }
+  function fail(id,error){update(id,{error})}
+  async function start(t,url,file){
+    const prev=jobs.get(t.id)
+    if(prev&&!prev.waiting&&!prev.error)return
+    const id=t.id
+    const job={status:'Lendo áudio…'}
+    update(id,job)
     try{
-      const r=await fetch(urls[0])
-      const blob=await r.blob()
-      if(!r.ok||!valid(t)||!blob.size||!(/^(audio\/|application\/(ogg|octet-stream))/.test(blob.type)||!blob.type))throw Error()
-      return blob
-    }catch{throw Error('Áudio indisponível. Use Baixar e escolha o arquivo aqui.')}
+      // Read now, before a conversation switch revokes the blob URL.
+      const blob=file||await fetch(url).then(r=>{
+        if(!r.ok)throw Error('Áudio indisponível.')
+        return r.blob()
+      })
+      if(!blob.size||blob.size>24000000||blob.type&&!/^(audio\/|application\/(ogg|octet-stream))/.test(blob.type))
+        throw Error('Escolha um áudio de até 24 MB.')
+      job.status='Na fila…'
+      update(id,job)
+      const task=queue.then(async()=>{
+        job.status='Transcrevendo…'
+        update(id,job)
+        const result=await browser.runtime.sendMessage({kind:'local',data:await blob.arrayBuffer()})
+        if(!result?.text)throw Error(result?.error||'Não foi possível transcrever.')
+        update(id,{text:result.text})
+      })
+      queue=task.catch(()=>{})
+      await task
+    }catch(e){fail(id,e.message||'Reproduza o áudio e tente novamente.')}
   }
-  function show(t){
-    closePopup?.()
-    const host=document.createElement('div')
-    host.dataset.vnPopup=''
-    const root=host.attachShadow({mode:'closed'})
-    root.innerHTML=`<style>
-    :host{all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;color-scheme:light dark}
-    section{pointer-events:auto;position:absolute;width:min(344px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:18px;background:#fff;color:#16352c;box-shadow:0 10px 44px #001d2540;border:1px solid #839a972f;border-radius:18px;font:14px/1.5 system-ui}
-    header,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}
-    b{font-size:17px}button,select{cursor:pointer;border:0;border-radius:14px;padding:7px 11px;background:#e2f3ed;color:#085a48;font:600 13px system-ui}
-    button:disabled,select:disabled{opacity:.6;cursor:wait}#copy{background:#006955;color:white}#close{font-size:19px;padding:1px 10px}
-    p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:36vh;overflow:auto}
-    small{display:block;margin:8px 0;color:inherit;opacity:.75}audio{width:100%;height:38px} [hidden]{display:none}
-    @media(prefers-color-scheme:dark){section{background:#192b31;color:#f1faf6}button,select{background:#2a4947;color:#d4fff2}}
-    </style><section role="dialog" aria-label="VoiceNote"><header><b>VoiceNote</b><button id="close" aria-label="Fechar">×</button></header>
-    <small>Português · Processamento local</small><audio hidden controls></audio>
-    <p role="status" dir="auto"></p><footer><button id="copy" hidden>Copiar</button>
-    <select aria-label="Modelo"><option value="base">Base</option><option value="small">Small</option></select>
-    <button id="again">Tentar novamente</button><button id="pick" hidden>Escolher áudio</button>
-    <input hidden type="file" accept="audio/*,.ogg,.opus"></footer></section>`
-    document.body.append(host)
-    const q=s=>root.querySelector(s),panel=q('section'),out=q('p'),play=q('audio'),copy=q('#copy'),again=q('#again'),pick=q('#pick'),model=q('select')
-    q('b').prepend(icon())
-    q('b').style.cssText='display:flex;align-items:center;gap:9px'
-    const rect=t.row.getBoundingClientRect()
-    panel.style.right=Math.max(12,Math.min(innerWidth-356,innerWidth-rect.right+12))+'px'
-    panel.style.top=Math.max(12,Math.min(innerHeight-390,rect.top))+'px'
-    let blob,url,closed=false
-    const outside=e=>{if(!e.composedPath().includes(host))close()}
-    function close(){
-      closed=true
-      play.pause()
-      if(url)URL.revokeObjectURL(url)
-      blob=null
-      host.remove()
-      document.removeEventListener('pointerdown',outside,true)
-      closePopup=null
+
+  function render(row,job){
+    const id=row.dataset.id
+    const prev=views.get(row)
+    let host=prev?.host
+    if(!host?.isConnected||prev.id!==id){
+      host?.remove()
+      host=document.createElement('div')
+      host.dataset.vnInline=''
+      const root=host.attachShadow({mode:'closed'})
+      root.innerHTML=`<style>
+        :host{display:block;clear:both;box-sizing:border-box;flex:1 0 100%;min-width:0;
+          max-width:min(340px,70vw);color:inherit;font:inherit;cursor:auto}
+        article{border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);
+          padding:7px 10px 5px;margin-top:5px;text-align:start}
+        p{font-size:14px;line-height:1.45;margin:0 0 4px;white-space:pre-wrap;
+          overflow-wrap:anywhere;user-select:text;cursor:text}
+        footer{display:flex;gap:6px;align-items:center;font:12px/1.4 system-ui}
+        span{opacity:.72;margin-inline-end:auto}
+        button{color:inherit;background:none;border:none;font:inherit;padding:4px;cursor:pointer;border-radius:6px}
+        button:hover{background:color-mix(in srgb,currentColor 9%,transparent)}
+        [hidden]{display:none}
+      </style><article><p dir="auto"></p><footer><span role="status"></span>
+      <button id="copy">Copiar</button><button id="fold"></button>
+      <button id="retry">Tentar novamente</button><button id="pick">Arquivo</button>
+      <input type="file" hidden accept="audio/*,.ogg,.opus"></footer></article>`
+      const q=s=>root.querySelector(s)
+      for(const ev of ['click','pointerdown','mousedown','dblclick'])host.addEventListener(ev,e=>e.stopPropagation())
+      q('#fold').onclick=()=>{
+        const j=jobs.get(id)
+        if(j&&row.dataset.id===id){j.fold=!j.fold;render(row,j)}
+      }
+      q('#copy').onclick=async()=>{
+        try{await navigator.clipboard.writeText(jobs.get(id).text);q('#copy').textContent='Copiado'}
+        catch{q('#copy').textContent='Selecione o texto'}
+        setTimeout(()=>q('#copy').textContent='Copiar',1800)
+      }
+      q('#retry').onclick=()=>request({row,id})
+      q('#pick').onclick=()=>q('input').click()
+      q('input').onchange=e=>{
+        const file=e.target.files[0]
+        e.target.value=''
+        if(file&&valid({row,id}))start({row,id},null,file)
+      }
+      const anchor=own(row,audioIcon+',audio')[0]||playButton(row)
+      const bubble=anchor?.closest('.copyable-text,[data-testid="msg-container"]')
+      const parent=bubble&&row.contains(bubble)?bubble:row
+      const sent=row.matches('.message-out')||row.closest('.message-out')||row.querySelector('.message-out')||id.startsWith('true_')
+      host.style.backgroundColor=sent?'var(--outgoing-background,inherit)':'var(--incoming-background,inherit)'
+      host.style.borderRadius='0 0 8px 8px'
+      if(sent)host.style.marginInlineStart='auto'
+      parent.append(host)
+      views.set(row,{id,host,q})
     }
-    closePopup=close
-    document.addEventListener('pointerdown',outside,true)
-    q('#close').onclick=close
-    q('#close').focus()
-    copy.onclick=async()=>{
-      try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Copiado'}
-      catch{copy.textContent='Selecione o texto'}
-    }
-    async function run(file){
-      if(closed||again.disabled)return
-      again.disabled=model.disabled=pick.disabled=copy.hidden=true
-      copy.textContent='Copiar'
-      out.textContent='Lendo o áudio…'
-      try{
-        blob=file||blob||await read(t)
-        if(closed)return
-        if(!blob.size||blob.size>24000000)throw Error('Selecione um áudio de até 24 MB.')
-        if(url)URL.revokeObjectURL(url)
-        play.src=url=URL.createObjectURL(blob)
-        play.hidden=false
-        out.textContent='Transcrevendo com Whisper '+model.selectedOptions[0].text+'…'
-        const result=await browser.runtime.sendMessage({kind:'local',model:model.value,data:await blob.arrayBuffer()})
-        if(result.error)throw Error(result.error)
-        out.textContent=result.text
-        copy.hidden=false
-        pick.hidden=true
-        again.textContent='Refazer'
-      }catch(e){out.textContent=e.message;pick.hidden=false}
-      finally{again.disabled=model.disabled=pick.disabled=false}
-    }
-    pick.onclick=()=>q('input').click()
-    q('input').onchange=e=>{if(e.target.files[0])run(e.target.files[0])}
-    again.onclick=()=>run()
-    run()
+    const {q}=views.get(row)
+    q('p').textContent=job.text||job.error||''
+    q('p').hidden=!!job.fold||!!job.status
+    q('span').textContent=job.status||'≋ VoiceNote'
+    q('#copy').hidden=!job.text||!!job.fold
+    q('#fold').hidden=!job.text
+    q('#fold').textContent=job.fold?'Mostrar transcrição':'Recolher'
+    q('#retry').hidden=q('#pick').hidden=!job.error
   }
+  // Virtualized messages can disappear or reuse their row while a job runs.
+  new MutationObserver(records=>{
+    if(!jobs.size)return
+    for(const record of records){
+      if(record.type!=='attributes')continue
+      const row=record.target,view=views.get(row)
+      if(view&&view.id!==row.dataset.id){view.host.remove();views.delete(row)}
+    }
+    if(paintFrame)return
+    paintFrame=requestAnimationFrame(()=>{
+      paintFrame=0
+      for(const row of document.querySelectorAll(rowSelector)){
+        const view=views.get(row),job=jobs.get(row.dataset.id)
+        if(!view&&!job)continue
+        if(!job||!isAudio(row)||view?.id!==row.dataset.id){
+          view?.host.remove()
+          views.delete(row)
+        }
+        if(job&&!views.get(row)?.host.isConnected&&isAudio(row))render(row,job)
+      }
+    })
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-id']})
 })()
+
